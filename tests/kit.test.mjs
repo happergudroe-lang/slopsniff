@@ -11,9 +11,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 test('package.json version matches VERSION and bin targets exist', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   assert.equal(pkg.version, VERSION);
-  assert.equal(pkg.name, 'unslopped-cli');
-  assert.ok(pkg.bin.unslopped);
-  assert.ok(fs.existsSync(path.join(ROOT, pkg.bin.unslopped)));
+  assert.equal(pkg.name, 'slopsniff');
+  assert.ok(pkg.bin.slopsniff);
+  assert.ok(fs.existsSync(path.join(ROOT, pkg.bin.slopsniff)));
   assert.equal(pkg.dependencies, undefined, 'framework ships with zero runtime dependencies');
 });
 

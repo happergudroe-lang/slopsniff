@@ -8,7 +8,7 @@ import { audit, builtinRules, BUILTIN_RULE_COUNT } from '../src/index.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-function tmpDir(prefix = 'unslopped-rules-') {
+function tmpDir(prefix = 'slopsniff-rules-') {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
@@ -35,8 +35,8 @@ test('examples/slop fails with a high score and the expected top signals', async
   assert.ok(purple.locations.length > 0);
 });
 
-test('examples/unslopped is clean: score 0, grade A, PASS', async () => {
-  const report = await audit({ targets: ['examples/unslopped'], cwd: ROOT });
+test('examples/slopsniff is clean: score 0, grade A, PASS', async () => {
+  const report = await audit({ targets: ['examples/slopsniff'], cwd: ROOT });
   assert.equal(report.verdict, 'PASS');
   assert.equal(report.grade, 'A');
   assert.equal(report.score, 0);

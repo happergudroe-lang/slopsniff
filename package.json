@@ -1,11 +1,10 @@
 {
-  "name": "unslopped-cli",
-  "version": "2.0.0",
-  "description": "Framework for finding and removing the generic AI-generated look from a UI: 21-rule slop audit, config, plugins, reporters (console, JSON, Markdown, HTML, SARIF), baselines and CI.",
+  "name": "slopsniff",
+  "version": "3.0.0",
+  "description": "Audit and fix the generic AI-generated look in a UI: 21-rule slop audit with config, plugins, console/JSON/Markdown/HTML/SARIF reporters, baselines and CI.",
   "type": "module",
   "bin": {
-    "unslopped": "bin/unslopped.mjs",
-    "unslopped-cli": "bin/unslopped.mjs"
+    "slopsniff": "bin/slopsniff.mjs"
   },
   "main": "src/index.mjs",
   "exports": {
@@ -30,8 +29,8 @@
   ],
   "scripts": {
     "test": "node --test tests/rules.test.mjs tests/config.test.mjs tests/baseline.test.mjs tests/reporters.test.mjs tests/cli.test.mjs tests/kit.test.mjs",
-    "audit:slop": "node bin/unslopped.mjs audit examples/slop",
-    "audit:clean": "node bin/unslopped.mjs audit examples/unslopped"
+    "audit:slop": "node bin/slopsniff.mjs audit examples/slop",
+    "audit:clean": "node bin/slopsniff.mjs audit examples/slopsniff"
   },
   "keywords": [
     "vibe-coding",
@@ -43,17 +42,19 @@
     "anti-ai-slop",
     "landing-page",
     "linter",
-    "static-analysis"
+    "static-analysis",
+    "slopsniff",
+    "ai-slop"
   ],
   "license": "MIT",
   "author": "AIlab (happergudroe-lang)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/happergudroe-lang/unslopped.git"
+    "url": "git+https://github.com/happergudroe-lang/slopsniff.git"
   },
-  "homepage": "https://github.com/happergudroe-lang/unslopped#readme",
+  "homepage": "https://github.com/happergudroe-lang/slopsniff#readme",
   "bugs": {
-    "url": "https://github.com/happergudroe-lang/unslopped/issues"
+    "url": "https://github.com/happergudroe-lang/slopsniff/issues"
   },
   "engines": {
     "node": ">=18"

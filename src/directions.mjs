@@ -1,5 +1,5 @@
 /**
- * Six concrete design directions. `unslopped directions` prints them.
+ * Six concrete design directions. `slopsniff directions` prints them.
  * A direction is a contract: colours, type, radius and motion must trace back to it.
  */
 export const DIRECTIONS = [

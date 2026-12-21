@@ -46,7 +46,7 @@ export function renderConsole(report, { color = false, quiet = false } = {}) {
     : '';
   out.push('');
   out.push(
-    `  ${c('bold', 'unslopped')} ${c('dim', 'v' + report.version)}  ${c('dim', '•')}  ${report.target}  ${c('dim', '•')}  ${filesLabel}  ${c('dim', '•')}  ${report.durationMs} ms${c('dim', baselineNote)}`
+    `  ${c('bold', 'slopsniff')} ${c('dim', 'v' + report.version)}  ${c('dim', '•')}  ${report.target}  ${c('dim', '•')}  ${filesLabel}  ${c('dim', '•')}  ${report.durationMs} ms${c('dim', baselineNote)}`
   );
   out.push('');
 

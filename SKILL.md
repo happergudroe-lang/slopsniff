@@ -1,11 +1,11 @@
 ---
-name: unslopped
-description: Remove the generic "AI-generated" look from a vibecoded web UI and give it a real design direction. Use when the user says the site looks AI-made / cheap / template-y / "slop", asks to "make it look designed", "unslop this", "去掉 AI 味", "美化一下", or before shipping any landing page or app UI. Runs the unslopped CLI (21-rule slop audit, 0-100 score, file:line evidence), picks one concrete design direction, applies prioritised fixes, and re-audits until the Slop Score passes.
+name: slopsniff
+description: Remove the generic "AI-generated" look from a vibecoded web UI and give it a real design direction. Use when the user says the site looks AI-made / cheap / template-y / "slop", asks to "make it look designed", "unslop this", "去掉 AI 味", "美化一下", or before shipping any landing page or app UI. Runs the slopsniff CLI (21-rule slop audit, 0-100 score, file:line evidence), picks one concrete design direction, applies prioritised fixes, and re-audits until the Slop Score passes.
 ---
 
-# unslopped
+# slopsniff
 
-AI coding agents converge on the same look: Inter, a purple-to-indigo gradient, a centred hero, glass cards with `rounded-3xl` and `shadow-2xl`, ✨ emoji, and copy that says "Unlock" and "Supercharge". unslopped finds those tells with a static audit, replaces them with a deliberate direction, and proves the change with the score.
+AI coding agents converge on the same look: Inter, a purple-to-indigo gradient, a centred hero, glass cards with `rounded-3xl` and `shadow-2xl`, ✨ emoji, and copy that says "Unlock" and "Supercharge". slopsniff finds those tells with a static audit, replaces them with a deliberate direction, and proves the change with the score.
 
 ## When to use
 
@@ -15,17 +15,17 @@ AI coding agents converge on the same look: Inter, a purple-to-indigo gradient, 
 
 ## Workflow
 
-1. **Audit first.** From the project root run the CLI (it is published as `unslopped-cli`; the installed command is `unslopped`):
+1. **Audit first.** From the project root run the CLI (it is published as `slopsniff`; the installed command is `slopsniff`):
 
    ```bash
-   npx -y unslopped-cli audit .                 # human-readable report
-   npx -y unslopped-cli audit . --json          # machine output: score, verdict, signals[], topFixes[]
-   npx -y unslopped-cli audit src/App.tsx       # a single file or folder also works
+   npx -y slopsniff audit .                 # human-readable report
+   npx -y slopsniff audit . --json          # machine output: score, verdict, signals[], topFixes[]
+   npx -y slopsniff audit src/App.tsx       # a single file or folder also works
    ```
 
-   If you already have this repo checked out locally, `node bin/unslopped.mjs audit .` is equivalent. Read the **Slop Score** (0–100), the grade, and every signal with `file:line` evidence. Exit code is `1` when the score is at or above the threshold (default 25), so it doubles as a gate.
-2. **Pick one direction, not a mix.** Run `npx -y unslopped-cli directions` to list six directions, and `npx -y unslopped-cli directions <id>` for palette, type, layout moves and starter CSS (`editorial-ink`, `swiss`, `terminal`, `warm-analog`, `luxury-minimal`, `neo-brutalist`). Choose the one that fits the product's audience (or ask the user with two options if it is genuinely ambiguous). State the choice in one line before editing, e.g. "Direction: Editorial Ink".
-3. **Apply fixes in this order** (details and before/after code in `references/fix-recipes.md`; every rule's why + fix is in `docs/RULES.md` or `unslopped explain <rule-id>`):
+   If you already have this repo checked out locally, `node bin/slopsniff.mjs audit .` is equivalent. Read the **Slop Score** (0–100), the grade, and every signal with `file:line` evidence. Exit code is `1` when the score is at or above the threshold (default 25), so it doubles as a gate.
+2. **Pick one direction, not a mix.** Run `npx -y slopsniff directions` to list six directions, and `npx -y slopsniff directions <id>` for palette, type, layout moves and starter CSS (`editorial-ink`, `swiss`, `terminal`, `warm-analog`, `luxury-minimal`, `neo-brutalist`). Choose the one that fits the product's audience (or ask the user with two options if it is genuinely ambiguous). State the choice in one line before editing, e.g. "Direction: Editorial Ink".
+3. **Apply fixes in this order** (details and before/after code in `references/fix-recipes.md`; every rule's why + fix is in `docs/RULES.md` or `slopsniff explain <rule-id>`):
    1. kill the gradient / glow / glass / AI-indigo hexes → commit to one background and one accent colour from the direction;
    2. replace the default font stack → the direction's display + body + mono pairing, with a real type scale; cut back to three typefaces;
    3. rewrite the hero → left-aligned or asymmetric, specific headline, one primary action, no "future of work" formulas;
@@ -46,14 +46,14 @@ AI coding agents converge on the same look: Inter, a purple-to-indigo gradient, 
 - **Content & proof:** decorative emoji (✨🚀🔥💡⚡🎯…), generic social proof ("Trusted by", "Join 10,000+", "★★★★★"), placeholder copy ("lorem ipsum", "Acme", "example.com", "coming soon").
 - **Motion:** animation spam (`animate-bounce/pulse/spin`, `hover:scale-*`, `transition-all`), gradient/glow keyframe animations.
 
-Scoring: each rule adds `min(hits, cap) × weight` raw points; `score = round(100 × (1 − e^(−raw / 78)))`. Full table: `unslopped rules`, `docs/RULES.md`, `references/slop-patterns.md`.
+Scoring: each rule adds `min(hits, cap) × weight` raw points; `score = round(100 × (1 − e^(−raw / 78)))`. Full table: `slopsniff rules`, `docs/RULES.md`, `references/slop-patterns.md`.
 
 ## Useful extra commands
 
-- `npx -y unslopped-cli rules` / `explain <id>` — list rules or inspect one with why + fix.
-- `npx -y unslopped-cli audit . -f markdown -o report.md` or `-f html -o report.html` — reports to show the user.
-- `npx -y unslopped-cli init` — scaffold `unslopped.config.mjs` (and `--ci` for a GitHub workflow).
-- `npx -y unslopped-cli audit . --plugin ./brand-guard.mjs` — house rules written with `{ name, rules }` (see `docs/PLUGINS.md`).
+- `npx -y slopsniff rules` / `explain <id>` — list rules or inspect one with why + fix.
+- `npx -y slopsniff audit . -f markdown -o report.md` or `-f html -o report.html` — reports to show the user.
+- `npx -y slopsniff init` — scaffold `slopsniff.config.mjs` (and `--ci` for a GitHub workflow).
+- `npx -y slopsniff audit . --plugin ./brand-guard.mjs` — house rules written with `{ name, rules }` (see `docs/PLUGINS.md`).
 - Baseline ratchet for legacy code (`--write-baseline` once, then `--baseline`): only use it when the user asks to adopt gradually, never to hide newly written slop.
 
 ## Rules
@@ -61,4 +61,4 @@ Scoring: each rule adds `min(hits, cap) × weight` raw points; `score = round(10
 - A direction is a constraint: once picked, every colour, font, radius and shadow must come from it. Mixing two directions is how slop comes back.
 - Restyle, don't rebuild. Keep copy's facts, routes and functionality intact.
 - No new heavy dependencies for looks. System font stacks, one optional Google Font, and CSS are enough.
-- Fixing the score by changing the audit rules is cheating; the audit is the referee. A legitimate rule override belongs in `unslopped.config.mjs`, chosen by the user.
+- Fixing the score by changing the audit rules is cheating; the audit is the referee. A legitimate rule override belongs in `slopsniff.config.mjs`, chosen by the user.

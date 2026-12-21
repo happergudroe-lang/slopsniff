@@ -75,7 +75,7 @@ export function renderHtml(report) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>unslopped report — ${report.score}/100 (Grade ${esc(report.grade)})</title>
+<title>slopsniff report — ${report.score}/100 (Grade ${esc(report.grade)})</title>
 <style>
   :root {
     --paper: #f6f2ea; --ink: #17150f; --muted: #6d675c; --rule: #d8d0c0; --accent: ${tone};
@@ -139,7 +139,7 @@ export function renderHtml(report) {
 <body>
 <div class="page">
   <header>
-    <span class="wordmark">unslopped<i>.</i></span>
+    <span class="wordmark">slopsniff<i>.</i></span>
     <p class="mono">Slop audit report · v${esc(report.version)}</p>
   </header>
 
@@ -161,7 +161,7 @@ export function renderHtml(report) {
   ${body}
 
   <footer>
-    <span>unslopped v${esc(report.version)} — static UI slop audit</span>
+    <span>slopsniff v${esc(report.version)} — static UI slop audit</span>
     <span>raw ${report.rawPoints} pts · score = 100 × (1 − e^(−raw / divisor))</span>
   </footer>
 </div>

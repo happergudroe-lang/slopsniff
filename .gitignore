@@ -1,5 +1,5 @@
 node_modules/
-.unslopped/
+.slopsniff/
 *.log
 .DS_Store
 Thumbs.db

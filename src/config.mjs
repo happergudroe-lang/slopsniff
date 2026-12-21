@@ -21,10 +21,10 @@ export const PRESETS = {
 };
 
 export const CONFIG_FILENAMES = [
-  'unslopped.config.mjs',
-  'unslopped.config.js',
-  'unslopped.config.cjs',
-  'unslopped.config.json',
+  'slopsniff.config.mjs',
+  'slopsniff.config.js',
+  'slopsniff.config.cjs',
+  'slopsniff.config.json',
 ];
 
 const ALLOWED_KEYS = new Set([
@@ -32,7 +32,7 @@ const ALLOWED_KEYS = new Set([
   'threshold', 'scoring', 'extensions', 'exclude', 'excludeDirs', 'rules', 'plugins', 'baseline',
 ]);
 
-const DEFAULT_BASELINE_FILE = '.unslopped-baseline.json';
+const DEFAULT_BASELINE_FILE = '.slopsniff-baseline.json';
 
 function isPlainObject(v) {
   return v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -205,9 +205,9 @@ export async function loadConfig({ cwd = process.cwd(), configPath, preset, cli 
       if (fs.existsSync(pkgPath)) {
         try {
           const pkg = JSON.parse(await fsp.readFile(pkgPath, 'utf8'));
-          if (isPlainObject(pkg.unslopped)) {
-            fileConfig = pkg.unslopped;
-            label = 'package.json#unslopped';
+          if (isPlainObject(pkg.slopsniff)) {
+            fileConfig = pkg.slopsniff;
+            label = 'package.json#slopsniff';
           }
         } catch { /* a broken package.json is not this tool's problem */ }
       }
@@ -255,7 +255,7 @@ export async function loadConfig({ cwd = process.cwd(), configPath, preset, cli 
 
 function resolveFrom(baseDir, spec) {
   try {
-    const req = createRequire(path.join(baseDir, '__unslopped_resolve__.cjs'));
+    const req = createRequire(path.join(baseDir, '__slopsniff_resolve__.cjs'));
     return req.resolve(spec);
   } catch {
     return null;
@@ -341,7 +341,7 @@ export async function loadBaseline(file) {
     throw new ConfigError(`baseline file ${file} is not valid JSON: ${err.message}`);
   }
   if (!data || typeof data !== 'object' || typeof data.fingerprints !== 'object') {
-    throw new ConfigError(`baseline file ${file} is not an unslopped baseline (missing fingerprints)`);
+    throw new ConfigError(`baseline file ${file} is not an slopsniff baseline (missing fingerprints)`);
   }
   const fingerprints = new Map();
   for (const [ruleId, list] of Object.entries(data.fingerprints)) {
@@ -366,7 +366,7 @@ export async function writeBaseline(report, file) {
   }
   const payload = {
     version: 1,
-    tool: 'unslopped',
+    tool: 'slopsniff',
     versionOfTool: report.version,
     createdAt: new Date().toISOString(),
     note: 'Known slop hits. Hits whose rule + file + line text match an entry are ignored until the line changes.',

@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0 — 2026-12-22
+
+Renamed to **slopsniff**. Breaking: the npm package is now `slopsniff` (was `unslopped-cli`), the binary is `slopsniff` (was `unslopped`), config files are `slopsniff.config.*`, the baseline file is `.slopsniff-baseline.json`, the generated workflow is `.github/workflows/slopsniff.yml` and report artifacts are `slopsniff-report.*`.
+
+### Changed
+- GitHub repository moved to `happergudroe-lang/slopsniff`.
+- All CLI text, reports, JSON `tool` field, SARIF driver name, schema and docs use the new name.
+- Version bumped to 3.0.0; rule set, scoring and report schema are unchanged from 2.0.0.
+
 ## 2.0.0 — 2026-12-22
 
 The single-file script becomes a framework. Breaking: the old `scripts/audit.mjs` entry point is gone; use the `unslopped` binary (or `node bin/unslopped.mjs`).

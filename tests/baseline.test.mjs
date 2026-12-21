@@ -8,10 +8,10 @@ import { audit, writeBaseline, loadBaseline, ConfigError } from '../src/index.mj
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SLOP = path.join(ROOT, 'examples', 'slop', 'index.html');
-const BASELINE_NAME = '.unslopped-baseline.json';
+const BASELINE_NAME = '.slopsniff-baseline.json';
 
 function tmpDir() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unslopped-baseline-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopsniff-baseline-'));
   fs.copyFileSync(SLOP, path.join(dir, 'index.html'));
   return dir;
 }
@@ -29,7 +29,7 @@ test('baseline ratchet: record current debt, then only regressions fail', async 
 
   const saved = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
   assert.equal(saved.version, 1);
-  assert.equal(saved.tool, 'unslopped');
+  assert.equal(saved.tool, 'slopsniff');
   assert.ok(saved.fingerprints['purple-gradient'].length >= 1);
   assert.equal(saved.counts.hits, written.hits);
 
@@ -64,7 +64,7 @@ test('missing baseline file behaves like an empty baseline', async () => {
 
 test('baseline can be enabled from config and lives relative to cwd', async () => {
   const dir = tmpDir();
-  fs.writeFileSync(path.join(dir, 'unslopped.config.mjs'), `export default { baseline: '.unslopped-baseline.json' };`);
+  fs.writeFileSync(path.join(dir, 'slopsniff.config.mjs'), `export default { baseline: '.slopsniff-baseline.json' };`);
   const first = await audit({ targets: ['.'], cwd: dir, writeBaseline: true });
   await writeBaseline(first, path.join(dir, BASELINE_NAME));
   const second = await audit({ targets: ['.'], cwd: dir });

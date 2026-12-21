@@ -10,15 +10,15 @@ import { toPosix, padEnd } from './util.mjs';
 
 class UsageError extends Error {}
 
-const MAIN_HELP = `unslopped v${VERSION} — find and remove the generic "AI-generated" look in a UI
+const MAIN_HELP = `slopsniff v${VERSION} — find and remove the generic "AI-generated" look in a UI
 
 Usage
-  unslopped [audit] [targets...] [options]      Audit files or folders (default target: .)
-  unslopped init [options]                      Create unslopped.config.mjs (+ optional CI workflow)
-  unslopped rules [--json] [--group <name>]     List the built-in rules
-  unslopped explain <rule-id>                   Explain one rule and how to fix it
-  unslopped directions [id] [--json]            List or print the six design directions
-  unslopped help | --version
+  slopsniff [audit] [targets...] [options]      Audit files or folders (default target: .)
+  slopsniff init [options]                      Create slopsniff.config.mjs (+ optional CI workflow)
+  slopsniff rules [--json] [--group <name>]     List the built-in rules
+  slopsniff explain <rule-id>                   Explain one rule and how to fix it
+  slopsniff directions [id] [--json]            List or print the six design directions
+  slopsniff help | --version
 
 Audit options
   -f, --format <console|json|markdown|html|sarif>   Report format (default: console)
@@ -29,7 +29,7 @@ Audit options
       --plugin <path|package>                       Load a rules plugin (repeatable)
       --exclude <glob,glob>                         Skip files matching globs (repeatable)
       --disable <rule,rule>                         Turn rules off for this run
-      --baseline                                    Ignore hits recorded in .unslopped-baseline.json
+      --baseline                                    Ignore hits recorded in .slopsniff-baseline.json
       --baseline-file <file>                        Use a specific baseline file (implies --baseline)
       --write-baseline                              Record current hits as the baseline and exit 0
       --json                                        Shorthand for --format json
@@ -40,15 +40,15 @@ Audit options
 Exit codes   0 pass  ·  1 fail (score >= threshold)  ·  2 usage or config error
 
 Examples
-  npx unslopped-cli audit .                         gate the current project
-  npx unslopped-cli . --format markdown             PR-comment report on stdout
-  npx unslopped-cli examples/slop -f html -o report.html
-  npx unslopped-cli rules                           see all ${BUILTIN_RULE_COUNT} rules
+  npx slopsniff audit .                         gate the current project
+  npx slopsniff . --format markdown             PR-comment report on stdout
+  npx slopsniff examples/slop -f html -o report.html
+  npx slopsniff rules                           see all ${BUILTIN_RULE_COUNT} rules
 `;
 
-const AUDIT_HELP = `unslopped audit — scan files or folders for UI slop signals
+const AUDIT_HELP = `slopsniff audit — scan files or folders for UI slop signals
 
-  unslopped [audit] [targets...] [options]
+  slopsniff [audit] [targets...] [options]
 
 Targets may be files or folders; folders are walked recursively, skipping build output,
 dependencies and dot-directories. Default target: the current directory.
@@ -71,19 +71,19 @@ Options
   -h, --help                                        This text
 `;
 
-const INIT_HELP = `unslopped init — scaffold configuration
+const INIT_HELP = `slopsniff init — scaffold configuration
 
-  unslopped init [options]
+  slopsniff init [options]
 
 Options
       --format <mjs|json>                           Config file flavour (default: mjs)
       --preset <recommended|strict|relaxed>         Preset written into the config (default: recommended)
-      --ci                                          Also write .github/workflows/unslopped.yml
+      --ci                                          Also write .github/workflows/slopsniff.yml
       --force                                       Overwrite existing files
   -h, --help                                        This text
 `;
 
-const INIT_WORKFLOW = `name: unslopped
+const INIT_WORKFLOW = `name: slopsniff
 
 on:
   push:
@@ -99,13 +99,13 @@ jobs:
         with:
           node-version: 20
       - name: Audit UI slop
-        run: npx -y unslopped-cli audit . --format markdown --output unslopped-report.md
+        run: npx -y slopsniff audit . --format markdown --output slopsniff-report.md
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: unslopped-report
-          path: unslopped-report.md
+          name: slopsniff-report
+          path: slopsniff-report.md
 `;
 
 function normalizeFormat(raw) {
@@ -220,7 +220,7 @@ async function cmdAudit(argv, io) {
     opts = parseAuditArgs(argv, io.cwd);
   } catch (err) {
     if (err instanceof UsageError) {
-      io.stderr.write(`unslopped: ${err.message}\n\n`);
+      io.stderr.write(`slopsniff: ${err.message}\n\n`);
       io.stderr.write(AUDIT_HELP);
       return 2;
     }
@@ -250,7 +250,7 @@ async function cmdAudit(argv, io) {
     });
   } catch (err) {
     if (err instanceof ConfigError || err.code === 'ENOTARGET') {
-      io.stderr.write(`unslopped: ${err.message}\n`);
+      io.stderr.write(`slopsniff: ${err.message}\n`);
       return 2;
     }
     throw err;
@@ -266,7 +266,7 @@ async function cmdAudit(argv, io) {
       const rel = toPosix(path.relative(io.cwd, abs)) || path.basename(abs);
       report.baseline = { enabled: false, file: null, ignored: 0, written: { file: rel, hits: written.hits, rules: written.rules } };
     } catch (err) {
-      io.stderr.write(`unslopped: cannot write baseline: ${err.message}\n`);
+      io.stderr.write(`slopsniff: cannot write baseline: ${err.message}\n`);
       return 2;
     }
   }
@@ -279,7 +279,7 @@ async function cmdAudit(argv, io) {
   try {
     text = renderReport(format, report, { color, quiet: opts.quiet });
   } catch (err) {
-    io.stderr.write(`unslopped: ${err.message}\n`);
+    io.stderr.write(`slopsniff: ${err.message}\n`);
     return 2;
   }
   if (!text.endsWith('\n')) text += '\n';
@@ -298,7 +298,7 @@ async function cmdAudit(argv, io) {
 
 function initConfigMjs(preset) {
   const p = PRESETS[preset];
-  return `// unslopped configuration — https://github.com/happergudroe-lang/unslopped
+  return `// slopsniff configuration — https://github.com/happergudroe-lang/slopsniff
 // Docs: docs/CONFIG.md
 export default {
   // Preset: recommended | strict | relaxed
@@ -315,7 +315,7 @@ export default {
   // Local paths or npm package names exporting { name, rules }. See docs/PLUGINS.md.
   plugins: [],
   // Ratchet mode: known hits recorded here are ignored until the line changes.
-  // baseline: '.unslopped-baseline.json',
+  // baseline: '.slopsniff-baseline.json',
 };
 `;
 }
@@ -323,7 +323,7 @@ export default {
 function initConfigJson(preset) {
   const p = PRESETS[preset];
   const obj = {
-    $schema: 'https://raw.githubusercontent.com/happergudroe-lang/unslopped/main/schema.json',
+    $schema: 'https://raw.githubusercontent.com/happergudroe-lang/slopsniff/main/schema.json',
     extends: [preset],
     threshold: p.threshold,
     exclude: ['**/*.generated.*', 'public/vendor/**'],
@@ -373,7 +373,7 @@ async function cmdInit(argv, io) {
     }
   } catch (err) {
     if (err instanceof UsageError) {
-      io.stderr.write(`unslopped: ${err.message}\n\n${INIT_HELP}`);
+      io.stderr.write(`slopsniff: ${err.message}\n\n${INIT_HELP}`);
       return 2;
     }
     throw err;
@@ -383,10 +383,10 @@ async function cmdInit(argv, io) {
     return 0;
   }
 
-  const fileName = opts.format === 'json' ? 'unslopped.config.json' : 'unslopped.config.mjs';
+  const fileName = opts.format === 'json' ? 'slopsniff.config.json' : 'slopsniff.config.mjs';
   const filePath = path.join(io.cwd, fileName);
   if (fs.existsSync(filePath) && !opts.force) {
-    io.stderr.write(`unslopped: ${fileName} already exists (use --force to overwrite)\n`);
+    io.stderr.write(`slopsniff: ${fileName} already exists (use --force to overwrite)\n`);
     return 1;
   }
   const content = opts.format === 'json' ? initConfigJson(opts.preset) : initConfigMjs(opts.preset);
@@ -395,16 +395,16 @@ async function cmdInit(argv, io) {
 
   if (opts.ci) {
     const wfDir = path.join(io.cwd, '.github', 'workflows');
-    const wfPath = path.join(wfDir, 'unslopped.yml');
+    const wfPath = path.join(wfDir, 'slopsniff.yml');
     if (fs.existsSync(wfPath) && !opts.force) {
-      write(io, 'Skipped .github/workflows/unslopped.yml (already exists)\n');
+      write(io, 'Skipped .github/workflows/slopsniff.yml (already exists)\n');
     } else {
       await fsp.mkdir(wfDir, { recursive: true });
       await fsp.writeFile(wfPath, INIT_WORKFLOW, 'utf8');
-      write(io, 'Created .github/workflows/unslopped.yml\n');
+      write(io, 'Created .github/workflows/slopsniff.yml\n');
     }
   }
-  write(io, `\nNext:\n  npx unslopped-cli audit .\n  npx unslopped-cli rules\n`);
+  write(io, `\nNext:\n  npx slopsniff audit .\n  npx slopsniff rules\n`);
   return 0;
 }
 
@@ -412,7 +412,7 @@ function rulesTable(rules, groupFilter) {
   const list = rules.filter((r) => !groupFilter || r.group === groupFilter);
   const out = [];
   out.push('');
-  out.push(`  unslopped — ${list.length} built-in rule${list.length === 1 ? '' : 's'}${groupFilter ? ` in group "${groupFilter}"` : ''}`);
+  out.push(`  slopsniff — ${list.length} built-in rule${list.length === 1 ? '' : 's'}${groupFilter ? ` in group "${groupFilter}"` : ''}`);
   out.push('');
   out.push(`  ${padEnd('ID', 24)}${padEnd('GROUP', 10)}${padEnd('MAX', 5)}WHAT IT FLAGS`);
   out.push(`  ${'-'.repeat(24)}${'-'.repeat(10)}${'-'.repeat(5)}${'-'.repeat(44)}`);
@@ -421,7 +421,7 @@ function rulesTable(rules, groupFilter) {
   }
   out.push('');
   out.push('  MAX = weight × cap (the most points a rule can contribute).');
-  out.push('  unslopped explain <id>    for why it matters and how to fix it');
+  out.push('  slopsniff explain <id>    for why it matters and how to fix it');
   out.push('');
   return out.join('\n');
 }
@@ -433,7 +433,7 @@ async function cmdRules(argv, io) {
     for (let i = 0; i < argv.length; i++) {
       const [k, v] = splitLong(argv[i]);
       if (k === '-h' || k === '--help') {
-        write(io, `unslopped rules [--json] [--group <name>]\n\nGroups: ${Object.keys(RULE_GROUPS).filter((g) => g !== 'custom').join(', ')}\n`);
+        write(io, `slopsniff rules [--json] [--group <name>]\n\nGroups: ${Object.keys(RULE_GROUPS).filter((g) => g !== 'custom').join(', ')}\n`);
         return 0;
       } else if (k === '--json') asJson = true;
       else if (k === '--group') {
@@ -443,13 +443,13 @@ async function cmdRules(argv, io) {
     }
   } catch (err) {
     if (err instanceof UsageError) {
-      io.stderr.write(`unslopped: ${err.message}\n`);
+      io.stderr.write(`slopsniff: ${err.message}\n`);
       return 2;
     }
     throw err;
   }
   if (group && !Object.hasOwn(RULE_GROUPS, group)) {
-    io.stderr.write(`unslopped: unknown group "${group}" (groups: ${Object.keys(RULE_GROUPS).join(', ')})\n`);
+    io.stderr.write(`slopsniff: unknown group "${group}" (groups: ${Object.keys(RULE_GROUPS).join(', ')})\n`);
     return 2;
   }
   const rows = builtinRules
@@ -473,7 +473,7 @@ async function cmdExplain(argv, io) {
   try {
     for (const a of argv) {
       if (a === '-h' || a === '--help') {
-        write(io, 'unslopped explain <rule-id> [--json]\n');
+        write(io, 'slopsniff explain <rule-id> [--json]\n');
         return 0;
       } else if (a === '--json') asJson = true;
       else if (a.startsWith('-')) throw new UsageError(`unknown option ${a}`);
@@ -482,13 +482,13 @@ async function cmdExplain(argv, io) {
     }
   } catch (err) {
     if (err instanceof UsageError) {
-      io.stderr.write(`unslopped: ${err.message}\n`);
+      io.stderr.write(`slopsniff: ${err.message}\n`);
       return 2;
     }
     throw err;
   }
   if (!id) {
-    io.stderr.write('unslopped: explain needs a rule id, e.g. "unslopped explain ai-copy"\n');
+    io.stderr.write('slopsniff: explain needs a rule id, e.g. "slopsniff explain ai-copy"\n');
     return 2;
   }
 
@@ -508,7 +508,7 @@ async function cmdExplain(argv, io) {
   }
   const entry = entries.find((e) => e.rule.id === id);
   if (!entry) {
-    io.stderr.write(`unslopped: unknown rule "${id}"${configError ? ` (${configError})` : ''}. Run "unslopped rules" to list them.\n`);
+    io.stderr.write(`slopsniff: unknown rule "${id}"${configError ? ` (${configError})` : ''}. Run "slopsniff rules" to list them.\n`);
     return 2;
   }
   const r = entry.rule;
@@ -554,7 +554,7 @@ async function cmdDirections(argv, io) {
   try {
     for (const a of argv) {
       if (a === '-h' || a === '--help') {
-        write(io, 'unslopped directions [id] [--json]\n\n' + DIRECTIONS.map((d) => `  ${padEnd(d.id, 18)}${d.name}`).join('\n') + '\n');
+        write(io, 'slopsniff directions [id] [--json]\n\n' + DIRECTIONS.map((d) => `  ${padEnd(d.id, 18)}${d.name}`).join('\n') + '\n');
         return 0;
       } else if (a === '--json') asJson = true;
       else if (a.startsWith('-')) throw new UsageError(`unknown option ${a}`);
@@ -563,7 +563,7 @@ async function cmdDirections(argv, io) {
     }
   } catch (err) {
     if (err instanceof UsageError) {
-      io.stderr.write(`unslopped: ${err.message}\n`);
+      io.stderr.write(`slopsniff: ${err.message}\n`);
       return 2;
     }
     throw err;
@@ -571,7 +571,7 @@ async function cmdDirections(argv, io) {
   if (id) {
     const d = findDirection(id);
     if (!d) {
-      io.stderr.write(`unslopped: unknown direction "${id}". Try: ${DIRECTIONS.map((x) => x.id).join(', ')}\n`);
+      io.stderr.write(`slopsniff: unknown direction "${id}". Try: ${DIRECTIONS.map((x) => x.id).join(', ')}\n`);
       return 2;
     }
     if (asJson) {
@@ -606,13 +606,13 @@ async function cmdDirections(argv, io) {
   }
   const out = [];
   out.push('');
-  out.push('  unslopped — six directions. Pick ONE before touching CSS.');
+  out.push('  slopsniff — six directions. Pick ONE before touching CSS.');
   out.push('');
   for (const d of DIRECTIONS) {
     out.push(`  ${padEnd(d.id, 18)}${padEnd(d.name, 24)}${d.tagline}`);
   }
   out.push('');
-  out.push('  unslopped directions <id>   palette, type, layout moves and starter CSS');
+  out.push('  slopsniff directions <id>   palette, type, layout moves and starter CSS');
   out.push('');
   write(io, out.join('\n'));
   return 0;
@@ -639,7 +639,7 @@ export async function main(argv = process.argv.slice(2), io = {}) {
   if (first === undefined) return cmdAudit([], ctx);
 
   if (first === '-v' || first === '--version' || first === 'version') {
-    write(ctx, `unslopped ${VERSION}\n`);
+    write(ctx, `slopsniff ${VERSION}\n`);
     return 0;
   }
   if (first === '-h' || first === '--help' || first === 'help') {
@@ -668,7 +668,7 @@ export async function main(argv = process.argv.slice(2), io = {}) {
     }
   } catch (err) {
     if (err instanceof ConfigError) {
-      ctx.stderr.write(`unslopped: ${err.message}\n`);
+      ctx.stderr.write(`slopsniff: ${err.message}\n`);
       return 2;
     }
     throw err;

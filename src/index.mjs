@@ -16,7 +16,7 @@ export {
 
 /**
  * High-level, config-aware audit. This is what the CLI calls and what you call
- * when embedding unslopped in a script.
+ * when embedding slopsniff in a script.
  *
  * @param {object} [options]
  * @param {string[]} [options.targets=['.']]

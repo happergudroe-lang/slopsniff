@@ -1,5 +1,5 @@
 // Deliberately generic AI-generated React + Tailwind landing hero.
-// Used to prove unslopped reads JSX and utility classes, not only plain HTML/CSS.
+// Used to prove slopsniff reads JSX and utility classes, not only plain HTML/CSS.
 import { useState } from 'react';
 
 export default function App() {

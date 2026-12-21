@@ -1,15 +1,15 @@
 # Configuration
 
-unslopped works with zero configuration. When you want to tune it, it looks for a config in this order:
+slopsniff works with zero configuration. When you want to tune it, it looks for a config in this order:
 
 1. `--config <file>` (must exist)
-2. `unslopped.config.mjs`, `unslopped.config.js`, `unslopped.config.cjs`, `unslopped.config.json` in the working directory
-3. `package.json` → `"unslopped": { ... }`
+2. `slopsniff.config.mjs`, `slopsniff.config.js`, `slopsniff.config.cjs`, `slopsniff.config.json` in the working directory
+3. `package.json` → `"slopsniff": { ... }`
 
 `.mjs` and `.json` are the recommended formats. A JS config is a module whose default export is a plain object — no imports required:
 
 ```js
-// unslopped.config.mjs
+// slopsniff.config.mjs
 export default {
   extends: ['recommended'],
   threshold: 25,
@@ -26,7 +26,7 @@ JSON Schema for editor autocomplete: [`schema.json`](../schema.json).
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/happergudroe-lang/unslopped/main/schema.json",
+  "$schema": "https://raw.githubusercontent.com/happergudroe-lang/slopsniff/main/schema.json",
   "extends": ["strict"],
   "threshold": 15
 }
@@ -50,7 +50,7 @@ JSON Schema for editor autocomplete: [`schema.json`](../schema.json).
 Any other key is a **config error** (exit code 2), so typos don't silently do nothing.
 
 Default `extensions`: `.html .htm .css .scss .less .jsx .tsx .vue .svelte .astro .js .mjs .cjs .mdx`.
-Default `excludeDirs`: `node_modules .git dist build out .next .nuxt .svelte-kit .output coverage vendor .vibeproof .unslopped .tools __pycache__ .venv venv .idea .vscode .cache .turbo`, plus any directory starting with `.`.
+Default `excludeDirs`: `node_modules .git dist build out .next .nuxt .svelte-kit .output coverage vendor .vibeproof .slopsniff .tools __pycache__ .venv venv .idea .vscode .cache .turbo`, plus any directory starting with `.`.
 
 An explicitly named file on the command line is always scanned, whatever its extension.
 
@@ -88,22 +88,22 @@ defaults  →  --preset  →  config.extends / config.preset  →  config file  
 ```
 
 CLI flags that override config: `--threshold`, `--preset`, `--exclude`, `--disable`, `--plugin`, `--baseline`, `--baseline-file`.
-`report.configSources` records which layers were applied, e.g. `['preset:strict', 'unslopped.config.mjs', 'cli:threshold']`.
+`report.configSources` records which layers were applied, e.g. `['preset:strict', 'slopsniff.config.mjs', 'cli:threshold']`.
 
 ## Baseline (ratchet mode)
 
 On an existing codebase you rarely want to fix a hundred hits before turning on the gate. Record today's hits as known debt and fail only on regressions:
 
 ```bash
-unslopped audit . --write-baseline     # writes .unslopped-baseline.json (or --baseline-file), exits 0
-unslopped audit . --baseline           # ignores everything recorded; fails on new hits
+slopsniff audit . --write-baseline     # writes .slopsniff-baseline.json (or --baseline-file), exits 0
+slopsniff audit . --baseline           # ignores everything recorded; fails on new hits
 ```
 
 - A hit's fingerprint is `sha1(ruleId + NUL + relative file + NUL + trimmed text of its line)[:16]`.
 - Matching hits are removed before scoring, so a fully baselined project scores **0** and passes.
 - Editing a line changes its fingerprint → that line is re-judged. Fixing a line removes its hit; breaking it brings it back with the new text.
 - The baseline file is a committed artifact: `{ version, tool, createdAt, counts, fingerprints: { ruleId: [...] } }`.
-- Enable it in config with `baseline: '.unslopped-baseline.json'` (or `true` for the default path).
+- Enable it in config with `baseline: '.slopsniff-baseline.json'` (or `true` for the default path).
 - A corrupt baseline file is an error (exit 2); a missing one behaves like an empty baseline.
 - `--write-baseline` always exits 0, because writing a baseline is not a gate.
 

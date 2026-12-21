@@ -30,7 +30,7 @@ export function renderSarif(report) {
             },
           },
         ],
-        partialFingerprints: { 'unslopped/v1': loc.fingerprint },
+        partialFingerprints: { 'slopsniff/v1': loc.fingerprint },
         properties: { group: signal.group, points: signal.points },
       });
     }
@@ -43,11 +43,11 @@ export function renderSarif(report) {
       {
         tool: {
           driver: {
-            name: 'unslopped',
-            fullName: 'unslopped static UI slop audit',
+            name: 'slopsniff',
+            fullName: 'slopsniff static UI slop audit',
             version: report.version,
             semanticVersion: report.version,
-            informationUri: 'https://github.com/happergudroe-lang/unslopped',
+            informationUri: 'https://github.com/happergudroe-lang/slopsniff',
             rules,
           },
         },

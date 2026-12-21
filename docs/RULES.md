@@ -1,6 +1,6 @@
 # Rules
 
-unslopped 2.0.0 ships **21 built-in rules**. Every rule is written with the public `defineRule()` API — plugins get exactly the same powers. List them from a terminal with `unslopped rules`, inspect one with `unslopped explain <id>`.
+slopsniff 3.0.0 ships **21 built-in rules**. Every rule is written with the public `defineRule()` API — plugins get exactly the same powers. List them from a terminal with `slopsniff rules`, inspect one with `slopsniff explain <id>`.
 
 ## Scoring, in one screen
 
@@ -229,7 +229,7 @@ unslopped 2.0.0 ships **21 built-in rules**. Every rule is written with the publ
 ## Tuning a rule
 
 ```js
-// unslopped.config.mjs
+// slopsniff.config.mjs
 export default {
   rules: {
     'ai-copy': 'off',                       // stop scoring and reporting it

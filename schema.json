@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://raw.githubusercontent.com/happergudroe-lang/unslopped/main/schema.json",
-  "title": "unslopped configuration",
-  "description": "Configuration for unslopped-cli. Put it in unslopped.config.json, unslopped.config.mjs or package.json#unslopped.",
+  "$id": "https://raw.githubusercontent.com/happergudroe-lang/slopsniff/main/schema.json",
+  "title": "slopsniff configuration",
+  "description": "Configuration for slopsniff. Put it in slopsniff.config.json, slopsniff.config.mjs or package.json#slopsniff.",
   "type": "object",
   "additionalProperties": false,
   "properties": {

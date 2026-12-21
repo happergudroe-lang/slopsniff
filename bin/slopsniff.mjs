@@ -7,7 +7,7 @@ main(process.argv.slice(2))
     process.exitCode = code;
   })
   .catch((err) => {
-    process.stderr.write(`unslopped: unexpected error: ${err && err.stack ? err.stack : err}\n`);
-    process.stderr.write(`unslopped v${VERSION} — please report this at https://github.com/happergudroe-lang/unslopped/issues\n`);
+    process.stderr.write(`slopsniff: unexpected error: ${err && err.stack ? err.stack : err}\n`);
+    process.stderr.write(`slopsniff v${VERSION} — please report this at https://github.com/happergudroe-lang/slopsniff/issues\n`);
     process.exitCode = 2;
   });

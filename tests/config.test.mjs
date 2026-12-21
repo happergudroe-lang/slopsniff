@@ -10,7 +10,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SLOP = path.join(ROOT, 'examples', 'slop', 'index.html');
 const TAILWIND = path.join(ROOT, 'examples', 'tailwind-slop');
 
-function tmpDir(prefix = 'unslopped-config-') {
+function tmpDir(prefix = 'slopsniff-config-') {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
@@ -31,15 +31,15 @@ test('presets change threshold and score curve without breaking the clean exampl
   assert.ok(strict.score >= recommended.score, 'strict must not score lower than recommended');
   assert.ok(relaxed.score <= recommended.score, 'relaxed must not score higher than recommended');
 
-  const clean = await audit({ targets: ['examples/unslopped'], cwd: ROOT, preset: 'strict' });
+  const clean = await audit({ targets: ['examples/slopsniff'], cwd: ROOT, preset: 'strict' });
   assert.equal(clean.verdict, 'PASS');
   assert.equal(clean.score, 0);
 });
 
-test('unslopped.config.mjs: threshold, rule overrides and an inline plugin', async () => {
+test('slopsniff.config.mjs: threshold, rule overrides and an inline plugin', async () => {
   const dir = tmpDir();
   fs.copyFileSync(SLOP, path.join(dir, 'index.html'));
-  fs.writeFileSync(path.join(dir, 'unslopped.config.mjs'), `export default {
+  fs.writeFileSync(path.join(dir, 'slopsniff.config.mjs'), `export default {
     extends: ['recommended'],
     threshold: 40,
     rules: {
@@ -60,7 +60,7 @@ test('unslopped.config.mjs: threshold, rule overrides and an inline plugin', asy
 
   const report = await audit({ targets: ['index.html'], cwd: dir });
   assert.equal(report.threshold, 40);
-  assert.ok(report.configSources.includes('unslopped.config.mjs'));
+  assert.ok(report.configSources.includes('slopsniff.config.mjs'));
   assert.equal(report.rulesEvaluated, 21, '22 rules total, 1 disabled by config');
   assert.equal(report.ruleCatalog.length, 22);
   assert.equal(report.ruleCatalog.find((r) => r.id === 'no-eta').builtin, false);
@@ -80,27 +80,27 @@ test('unslopped.config.mjs: threshold, rule overrides and an inline plugin', asy
   assert.deepEqual(report.plugins, [{ name: 'local-test', version: '0.0.0', rules: ['no-eta'] }]);
 });
 
-test('.json config and package.json#unslopped are both discovered', async () => {
+test('.json config and package.json#slopsniff are both discovered', async () => {
   const dir1 = tmpDir();
   fs.copyFileSync(SLOP, path.join(dir1, 'index.html'));
-  fs.writeFileSync(path.join(dir1, 'unslopped.config.json'), JSON.stringify({ extends: ['relaxed'], threshold: 33 }));
+  fs.writeFileSync(path.join(dir1, 'slopsniff.config.json'), JSON.stringify({ extends: ['relaxed'], threshold: 33 }));
   const r1 = await audit({ targets: ['index.html'], cwd: dir1 });
   assert.equal(r1.threshold, 33);
-  assert.ok(r1.configSources.includes('unslopped.config.json'));
+  assert.ok(r1.configSources.includes('slopsniff.config.json'));
 
   const dir2 = tmpDir();
   fs.copyFileSync(SLOP, path.join(dir2, 'index.html'));
-  fs.writeFileSync(path.join(dir2, 'package.json'), JSON.stringify({ name: 'x', unslopped: { threshold: 12, rules: { 'rounded-overuse': false } } }));
+  fs.writeFileSync(path.join(dir2, 'package.json'), JSON.stringify({ name: 'x', slopsniff: { threshold: 12, rules: { 'rounded-overuse': false } } }));
   const r2 = await audit({ targets: ['index.html'], cwd: dir2 });
   assert.equal(r2.threshold, 12);
-  assert.ok(r2.configSources.includes('package.json#unslopped'));
+  assert.ok(r2.configSources.includes('package.json#slopsniff'));
   assert.ok(!r2.signals.some((s) => s.id === 'rounded-overuse'));
 });
 
 test('CLI-style overrides win over the config file', async () => {
   const dir = tmpDir();
   fs.copyFileSync(SLOP, path.join(dir, 'index.html'));
-  fs.writeFileSync(path.join(dir, 'unslopped.config.mjs'), `export default { threshold: 5, rules: { 'ai-copy': 'off' } };`);
+  fs.writeFileSync(path.join(dir, 'slopsniff.config.mjs'), `export default { threshold: 5, rules: { 'ai-copy': 'off' } };`);
   const report = await audit({
     targets: ['index.html'], cwd: dir, cli: { threshold: 70, disable: ['purple-gradient'], exclude: ['nothing/**'] },
   });
@@ -116,7 +116,7 @@ test('external plugin file works through config.plugins (relative path)', async 
   fs.copyFileSync(path.join(TAILWIND, 'App.jsx'), path.join(dir, 'App.jsx'));
   fs.writeFileSync(path.join(dir, 'fix.jsx'), '<p style={{ fontFamily: "Comic Sans MS" }}>old</p>');
   const rel = path.relative(dir, path.join(ROOT, 'examples', 'plugins', 'brand-guard.mjs')).replace(/\\/g, '/');
-  fs.writeFileSync(path.join(dir, 'unslopped.config.mjs'), `export default { plugins: ['./brand-guard.mjs'] };`);
+  fs.writeFileSync(path.join(dir, 'slopsniff.config.mjs'), `export default { plugins: ['./brand-guard.mjs'] };`);
   fs.copyFileSync(path.join(ROOT, 'examples', 'plugins', 'brand-guard.mjs'), path.join(dir, 'brand-guard.mjs'));
   // silence unused warning; rel is only informational
   assert.ok(rel.length > 0);
@@ -132,13 +132,13 @@ test('invalid config fails loudly with ConfigError', async () => {
   const dir = tmpDir();
   await assert.rejects(() => audit({ targets: ['.'], cwd: dir, configPath: 'missing.config.mjs' }), ConfigError);
 
-  fs.writeFileSync(path.join(dir, 'unslopped.config.mjs'), `export default { treshold: 10 };`);
+  fs.writeFileSync(path.join(dir, 'slopsniff.config.mjs'), `export default { treshold: 10 };`);
   await assert.rejects(() => audit({ targets: ['.'], cwd: dir }), /unknown option "treshold"/);
 
-  fs.writeFileSync(path.join(dir, 'unslopped.config.mjs'), `export default { rules: { 'no-such-rule': 'off' } };`);
+  fs.writeFileSync(path.join(dir, 'slopsniff.config.mjs'), `export default { rules: { 'no-such-rule': 'off' } };`);
   await assert.rejects(() => audit({ targets: ['.'], cwd: dir }), /unknown rule "no-such-rule"/);
 
-  fs.writeFileSync(path.join(dir, 'unslopped.config.mjs'), `export default { threshold: 'high' };`);
+  fs.writeFileSync(path.join(dir, 'slopsniff.config.mjs'), `export default { threshold: 'high' };`);
   await assert.rejects(() => audit({ targets: ['.'], cwd: dir }), ConfigError);
 });
 

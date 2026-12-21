@@ -1,11 +1,11 @@
 /**
  * Example third-party plugin: two house rules for a fictional brand.
  *
- *   npx unslopped-cli audit examples/tailwind-slop --plugin examples/plugins/brand-guard.mjs
+ *   npx slopsniff audit examples/tailwind-slop --plugin examples/plugins/brand-guard.mjs
  *
  * A plugin is just { name, rules: [...] } exported as default. A rule is the same
  * object a built-in rule is written from: a RegExp, several RegExps, or detect(ctx).
- * You can also `import { definePlugin, defineRule } from 'unslopped-cli'` for
+ * You can also `import { definePlugin, defineRule } from 'slopsniff'` for
  * editor type hints — plain objects work without importing anything, which is why
  * this example needs no dependencies at all.
  */

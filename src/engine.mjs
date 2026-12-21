@@ -9,7 +9,7 @@ export const DEFAULT_EXTENSIONS = [
 
 export const DEFAULT_SKIP_DIRS = [
   'node_modules', '.git', 'dist', 'build', 'out', '.next', '.nuxt', '.svelte-kit', '.output', 'coverage', 'vendor',
-  '.vibeproof', '.unslopped', '.tools', '__pycache__', '.venv', 'venv', '.idea', '.vscode', '.cache', '.turbo',
+  '.vibeproof', '.slopsniff', '.tools', '__pycache__', '.venv', 'venv', '.idea', '.vscode', '.cache', '.turbo',
 ];
 
 export const GRADE_TEXT = {
@@ -271,7 +271,7 @@ export async function runAudit(options) {
   }));
 
   const report = {
-    tool: 'unslopped',
+    tool: 'slopsniff',
     version: VERSION,
     schemaVersion: REPORT_SCHEMA_VERSION,
     target: targets.map((t) => toPosix(t)).join(' '),

@@ -26,9 +26,9 @@ A `Rule` is the same object built-ins are made from:
 ## Loading plugins
 
 ```js
-// unslopped.config.mjs
+// slopsniff.config.mjs
 export default {
-  plugins: ['./tools/brand-guard.mjs', 'unslopped-plugin-acme'],
+  plugins: ['./tools/brand-guard.mjs', 'slopsniff-plugin-acme'],
 };
 ```
 
@@ -71,7 +71,7 @@ export default {
 ```
 
 ```bash
-npx unslopped-cli audit examples/tailwind-slop --plugin examples/plugins/brand-guard.mjs
+npx slopsniff audit examples/tailwind-slop --plugin examples/plugins/brand-guard.mjs
 ```
 
 ## The `ctx` object
@@ -101,7 +101,7 @@ Rules are generators: call `ctx.add()` zero or more times. A thrown error is cau
 ## Authoring with defineRule / definePlugin
 
 ```js
-import { defineRule, definePlugin } from 'unslopped-cli';
+import { defineRule, definePlugin } from 'slopsniff';
 
 export default definePlugin({
   name: 'acme',
@@ -121,7 +121,7 @@ Give the plugin rule the same `id`. Later definitions win, so the plugin's versi
 ## Testing a plugin
 
 ```js
-import { audit, definePlugin } from 'unslopped-cli';
+import { audit, definePlugin } from 'slopsniff';
 import plugin from './brand-guard.mjs';
 
 const report = await audit({

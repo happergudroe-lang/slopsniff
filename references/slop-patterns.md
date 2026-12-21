@@ -1,6 +1,6 @@
 # Slop patterns — field guide
 
-21 signals in seven groups. The authoritative table (ids, weights, caps, regexes) is generated from the code in [`docs/RULES.md`](../docs/RULES.md); run `unslopped rules` or `unslopped explain <id>` any time. This page is the short field guide: what to look at, why it reads as generated, and what to do instead.
+21 signals in seven groups. The authoritative table (ids, weights, caps, regexes) is generated from the code in [`docs/RULES.md`](../docs/RULES.md); run `slopsniff rules` or `slopsniff explain <id>` any time. This page is the short field guide: what to look at, why it reads as generated, and what to do instead.
 
 ## Colour
 

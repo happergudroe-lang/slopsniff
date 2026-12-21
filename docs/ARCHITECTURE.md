@@ -1,6 +1,6 @@
 # Architecture
 
-unslopped v2 is a small framework, not a pile of scripts: one engine, one rule contract, one report object, many ways in and out. Zero runtime dependencies; Node ≥ 18; ESM only.
+slopsniff v2 is a small framework, not a pile of scripts: one engine, one rule contract, one report object, many ways in and out. Zero runtime dependencies; Node ≥ 18; ESM only.
 
 ## Pipeline
 
@@ -20,7 +20,7 @@ argv ──► cli.mjs ──► loadConfig() ──► buildRuleSet() ──►
 
 | Module | Responsibility |
 | --- | --- |
-| `bin/unslopped.mjs` | Executable shim: calls `main()`, maps the returned code to `process.exitCode`, reports unexpected errors as exit 2 |
+| `bin/slopsniff.mjs` | Executable shim: calls `main()`, maps the returned code to `process.exitCode`, reports unexpected errors as exit 2 |
 | `src/cli.mjs` | Argument parsing (flags, `=`-values, repeatable options), commands (`audit`, `init`, `rules`, `explain`, `directions`), output routing. `main(argv, io)` is exported and returns an exit code, so it can be tested and embedded without spawning |
 | `src/index.mjs` | Public API. `audit(options)` = load config → build rules → load baseline → run engine → attach metadata |
 | `src/config.mjs` | Config discovery and layer merge, validation, plugin resolution, preset table, baseline read/write, `ConfigError` |
@@ -105,5 +105,5 @@ Reporters are pure functions `report → string`. Adding a format means adding o
 | `tests/cli.test.mjs` | Exit codes, JSON output, threshold, disable/exclude, `-o` files, usage errors, `rules`/`explain`/`directions`, `init` scaffold, baseline workflow |
 | `tests/kit.test.mjs` | `defineRule`/`definePlugin`/`effectiveRules` validation and freezing, built-in overrides, glob compiler, helpers |
 
-CLI tests spawn `bin/unslopped.mjs` with `spawnSync` against temporary directories, so the executable path, argument parsing, streams and exit codes are exercised end to end.
+CLI tests spawn `bin/slopsniff.mjs` with `spawnSync` against temporary directories, so the executable path, argument parsing, streams and exit codes are exercised end to end.
 

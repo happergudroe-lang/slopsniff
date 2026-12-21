@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BIN = path.join(ROOT, 'bin', 'unslopped.mjs');
+const BIN = path.join(ROOT, 'bin', 'slopsniff.mjs');
 
 function run(args, { cwd = ROOT } = {}) {
   const res = spawnSync(process.execPath, [BIN, ...args], {
@@ -19,7 +19,7 @@ function run(args, { cwd = ROOT } = {}) {
 }
 
 function tmpDir() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unslopped-cli-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopsniff-'));
   fs.copyFileSync(path.join(ROOT, 'examples', 'slop', 'index.html'), path.join(dir, 'index.html'));
   return dir;
 }
@@ -27,13 +27,14 @@ function tmpDir() {
 test('--version and --help', () => {
   const v = run(['--version']);
   assert.equal(v.code, 0);
-  assert.match(v.stdout, /^unslopped 2\.0\.0/);
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.equal(v.stdout.trim(), `slopsniff ${pkg.version}`);
   const h = run(['--help']);
   assert.equal(h.code, 0);
   assert.match(h.stdout, /Usage/);
   assert.match(h.stdout, /--write-baseline/);
   const ah = run(['help', 'audit']);
-  assert.match(ah.stdout, /unslopped audit/);
+  assert.match(ah.stdout, /slopsniff audit/);
 });
 
 test('default command is audit: exit 1 on slop, exit 0 on clean, positional target works', () => {
@@ -42,7 +43,7 @@ test('default command is audit: exit 1 on slop, exit 0 on clean, positional targ
   assert.match(bad.stdout, /SLOP SCORE\s+90 \/ 100/);
   assert.ok(!bad.stdout.includes('\x1b['), 'NO_COLOR respected');
 
-  const good = run(['examples/unslopped']);
+  const good = run(['examples/slopsniff']);
   assert.equal(good.code, 0);
   assert.match(good.stdout, /PASS/);
 });
@@ -55,7 +56,7 @@ test('audit --json is machine readable and exit code mirrors verdict', () => {
   assert.equal(data.score, 90);
   assert.equal(data.rulesEvaluated, 21);
 
-  const r2 = run(['audit', 'examples/unslopped', '--format=json']);
+  const r2 = run(['audit', 'examples/slopsniff', '--format=json']);
   assert.equal(r2.code, 0);
   assert.equal(JSON.parse(r2.stdout).verdict, 'PASS');
 });
@@ -64,7 +65,7 @@ test('--threshold changes the gate', () => {
   const r = run(['audit', 'examples/slop', '--threshold', '95', '--quiet']);
   assert.equal(r.code, 0);
   assert.match(r.stdout, /PASS/);
-  const r2 = run(['audit', 'examples/unslopped', '--threshold', '0']);
+  const r2 = run(['audit', 'examples/slopsniff', '--threshold', '0']);
   assert.equal(r2.code, 1, 'score 0 >= threshold 0 fails');
 });
 
@@ -82,7 +83,7 @@ test('--disable removes a rule and --exclude skips files', () => {
 });
 
 test('--format html --output writes a file and keeps stdout clean', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unslopped-out-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopsniff-out-'));
   const r = run(['audit', path.join(ROOT, 'examples', 'tailwind-slop'), '-f', 'html', '-o', 'report.html'], { cwd: dir });
   assert.equal(r.code, 1);
   assert.equal(r.stdout, '');
@@ -140,14 +141,14 @@ test('rules, explain and directions commands', () => {
 });
 
 test('init scaffolds config, refuses to overwrite, --force and --ci work', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unslopped-init-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopsniff-init-'));
   const first = run(['init', '--preset', 'strict', '--ci'], { cwd: dir });
   assert.equal(first.code, 0);
-  assert.match(first.stdout, /Created unslopped\.config\.mjs/);
-  const cfg = fs.readFileSync(path.join(dir, 'unslopped.config.mjs'), 'utf8');
+  assert.match(first.stdout, /Created slopsniff\.config\.mjs/);
+  const cfg = fs.readFileSync(path.join(dir, 'slopsniff.config.mjs'), 'utf8');
   assert.match(cfg, /extends: \['strict'\]/);
   assert.match(cfg, /threshold: 15/);
-  assert.ok(fs.existsSync(path.join(dir, '.github', 'workflows', 'unslopped.yml')));
+  assert.ok(fs.existsSync(path.join(dir, '.github', 'workflows', 'slopsniff.yml')));
 
   const second = run(['init'], { cwd: dir });
   assert.equal(second.code, 1);
@@ -155,13 +156,13 @@ test('init scaffolds config, refuses to overwrite, --force and --ci work', () =>
 
   const forced = run(['init', '--format', 'json', '--force'], { cwd: dir });
   assert.equal(forced.code, 0);
-  const json = JSON.parse(fs.readFileSync(path.join(dir, 'unslopped.config.json'), 'utf8'));
+  const json = JSON.parse(fs.readFileSync(path.join(dir, 'slopsniff.config.json'), 'utf8'));
   assert.equal(json.extends[0], 'recommended');
   assert.equal(json.threshold, 25);
 
   // The generated mjs config must be loadable by audit.
-  fs.copyFileSync(path.join(ROOT, 'examples', 'unslopped', 'index.html'), path.join(dir, 'clean.html'));
-  const auditRun = run(['audit', 'clean.html', '--config', 'unslopped.config.mjs', '--json'], { cwd: dir });
+  fs.copyFileSync(path.join(ROOT, 'examples', 'slopsniff', 'index.html'), path.join(dir, 'clean.html'));
+  const auditRun = run(['audit', 'clean.html', '--config', 'slopsniff.config.mjs', '--json'], { cwd: dir });
   assert.equal(auditRun.code, 0);
   const rep = JSON.parse(auditRun.stdout);
   assert.equal(rep.verdict, 'PASS');
@@ -172,8 +173,8 @@ test('baseline workflow through the CLI', () => {
   const dir = tmpDir();
   const w = run(['audit', '.', '--write-baseline'], { cwd: dir });
   assert.equal(w.code, 0);
-  assert.ok(fs.existsSync(path.join(dir, '.unslopped-baseline.json')));
-  const text = fs.readFileSync(path.join(dir, '.unslopped-baseline.json'), 'utf8');
+  assert.ok(fs.existsSync(path.join(dir, '.slopsniff-baseline.json')));
+  const text = fs.readFileSync(path.join(dir, '.slopsniff-baseline.json'), 'utf8');
   const saved = JSON.parse(text);
   assert.ok(saved.counts.hits > 10);
 
@@ -182,7 +183,7 @@ test('baseline workflow through the CLI', () => {
   const rep = JSON.parse(b.stdout);
   assert.equal(rep.score, 0);
   assert.ok(rep.baseline.ignored >= saved.counts.hits, 'baselined occurrences are ignored');
-  assert.equal(saved.tool, 'unslopped');
+  assert.equal(saved.tool, 'slopsniff');
 
   fs.appendFileSync(path.join(dir, 'index.html'), '<h1 class="text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-indigo-500">New slop ✨</h1>');
   const reg = run(['audit', '.', '--baseline'], { cwd: dir });

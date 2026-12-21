@@ -1,4 +1,4 @@
-name: 'unslopped'
+name: 'slopsniff'
 description: 'Audit a codebase for the generic AI-generated UI look and fail when the Slop Score reaches the threshold.'
 author: 'AIlab'
 branding:
@@ -21,7 +21,7 @@ inputs:
   output:
     description: 'Write the report to this file. Empty = stdout.'
     required: false
-    default: 'unslopped-report.md'
+    default: 'slopsniff-report.md'
   args:
     description: 'Extra arguments, e.g. "--plugin ./tools/brand-guard.mjs --baseline".'
     required: false
@@ -30,11 +30,11 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Run unslopped audit
+    - name: Run slopsniff audit
       shell: bash
       run: |
         set -euo pipefail
-        CMD=(node "$GITHUB_ACTION_PATH/bin/unslopped.mjs" audit "${{ inputs.path }}" --format "${{ inputs.format }}")
+        CMD=(node "$GITHUB_ACTION_PATH/bin/slopsniff.mjs" audit "${{ inputs.path }}" --format "${{ inputs.format }}")
         if [ -n "${{ inputs.threshold }}" ]; then CMD+=(--threshold "${{ inputs.threshold }}"); fi
         if [ -n "${{ inputs.output }}" ]; then CMD+=(--output "${{ inputs.output }}"); fi
         if [ -n "${{ inputs.args }}" ]; then
