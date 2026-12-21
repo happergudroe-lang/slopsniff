@@ -1,0 +1,30 @@
+# Changelog
+
+## 2.0.0 — 2026-12-22
+
+The single-file script becomes a framework. Breaking: the old `scripts/audit.mjs` entry point is gone; use the `unslopped` binary (or `node bin/unslopped.mjs`).
+
+### Added
+- **21 built-in rules** (was 14): `ai-indigo-hex`, `gradient-button`, `eyebrow-uppercase`, `font-zoo` (computed), `generic-hero-copy`, `placeholder-copy`, `glow-animation`.
+- **Rule engine** with one public contract for built-ins and plugins: `defineRule({ pattern | patterns | detect(ctx) })`, `definePlugin({ name, rules })`.
+- **CLI** with subcommands: `audit` (default), `init`, `rules`, `explain`, `directions`, `help`, `--version`. Flags: `--format`, `--output`, `--threshold`, `--config`, `--preset`, `--plugin`, `--exclude`, `--disable`, `--baseline`, `--baseline-file`, `--write-baseline`, `--json`, `--quiet`, `--color/--no-color`.
+- **Configuration**: `unslopped.config.mjs|js|cjs|json`, `package.json#unslopped`, presets (`recommended`, `strict`, `relaxed`), per-rule overrides (`'off'`, weight number, `{ weight, cap, off }`), glob excludes, extension list, JSON Schema.
+- **Plugins**: local paths, npm packages, inline objects, function exports; plugin rules can replace built-ins with the same id.
+- **Reporters**: `console`, `json` (schemaVersion 2), `markdown`, self-contained `html`, `sarif` 2.1.0.
+- **Baseline ratchet**: `--write-baseline`, `--baseline`, fingerprint = rule + file + line text.
+- **CI surface**: `action.yml` composite action, `init --ci` workflow, `.github/workflows/ci.yml`.
+- **Programmatic API**: `audit()`, `runAudit()`, `loadConfig()`, `buildRuleSet()`, reporters, `DIRECTIONS`, `findDirection()`.
+- **Directions as data**: `unslopped directions [id] [--json]`, each with palette, type, shape, layout, motion, avoid and starter CSS.
+- **Tests**: 49 cases on `node:test`, zero dev dependencies.
+- `examples/tailwind-slop/App.jsx` and `examples/plugins/brand-guard.mjs`.
+
+### Changed
+- Published as npm package `unslopped-cli` (binary names `unslopped` and `unslopped-cli`); the `unslopped` npm name belongs to another project.
+- Scoring formula kept (`raw = Σ min(hits, cap) × weight`, `score = 100 × (1 − e^(−raw/divisor))`, divisor 78); `examples/slop` now scores 90 because the new colour/copy rules also fire. `examples/unslopped` still scores 0.
+- `font-zoo` counts primary families only (first family in each `font-family` declaration + Google Fonts families).
+- Report JSON reshaped: `signals[].locations`, `ruleCatalog`, `byGroup`, `baseline`, `plugins`, `configSources`.
+
+## 1.0.0 — 2026-12-22
+
+- Initial release: single-file zero-dependency static audit with 14 signals, 0–100 Slop Score and `file:line` evidence.
+- `SKILL.md` agent workflow, six design directions, fix recipes, before/after example (87/100 F → 0/100 A).

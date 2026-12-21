@@ -1,11 +1,11 @@
 ---
 name: unslopped
-description: Remove the generic "AI-generated" look from a vibecoded web UI and give it a real design direction. Use when the user says the site looks AI-made / cheap / template-y / "slop", asks to "make it look designed", "unslop this", "去掉 AI 味", "美化一下", or before shipping any landing page or app UI. Runs a static slop audit, picks a concrete design direction, applies prioritised fixes, and re-audits until the Slop Score passes.
+description: Remove the generic "AI-generated" look from a vibecoded web UI and give it a real design direction. Use when the user says the site looks AI-made / cheap / template-y / "slop", asks to "make it look designed", "unslop this", "去掉 AI 味", "美化一下", or before shipping any landing page or app UI. Runs the unslopped CLI (21-rule slop audit, 0-100 score, file:line evidence), picks one concrete design direction, applies prioritised fixes, and re-audits until the Slop Score passes.
 ---
 
 # unslopped
 
-AI coding agents converge on the same look: Inter, a purple-to-indigo gradient, a centered hero, glass cards with `rounded-3xl` and `shadow-2xl`, ✨ emoji, and copy that says "Unlock" and "Supercharge". unslopped finds those tells with a static audit, replaces them with a deliberate direction, and proves the change with the score.
+AI coding agents converge on the same look: Inter, a purple-to-indigo gradient, a centred hero, glass cards with `rounded-3xl` and `shadow-2xl`, ✨ emoji, and copy that says "Unlock" and "Supercharge". unslopped finds those tells with a static audit, replaces them with a deliberate direction, and proves the change with the score.
 
 ## When to use
 
@@ -15,33 +15,50 @@ AI coding agents converge on the same look: Inter, a purple-to-indigo gradient, 
 
 ## Workflow
 
-1. **Audit first.** From the project root:
+1. **Audit first.** From the project root run the CLI (it is published as `unslopped-cli`; the installed command is `unslopped`):
 
    ```bash
-   node scripts/audit.mjs --root .            # add --json for machine output
-   node scripts/audit.mjs examples/slop       # or audit a single folder / file
+   npx -y unslopped-cli audit .                 # human-readable report
+   npx -y unslopped-cli audit . --json          # machine output: score, verdict, signals[], topFixes[]
+   npx -y unslopped-cli audit src/App.tsx       # a single file or folder also works
    ```
 
-   It prints a **Slop Score** (0–100), a grade, and every signal with `file:line` evidence. Exit code is `1` when the score is at or above the threshold (default 25), so it doubles as a gate.
-2. **Pick one direction, not a mix.** Read `references/directions.md` and choose the direction that fits the product's audience (or ask the user with two options if it is genuinely ambiguous). State the choice in one line before editing, e.g. "Direction: Editorial ink-on-paper".
-3. **Apply fixes in this order** (details and before/after code in `references/fix-recipes.md`):
-   1. kill the gradient / glow / glass background → commit to one background and one accent colour from the direction;
-   2. replace the default font stack → direction's display + body + mono pairing, with a real type scale;
-   3. rewrite the hero → left-aligned or asymmetric, specific headline, one primary action;
-   4. remove decoration emoji and badge soup → plain type, numbers, rules, or a real inline SVG;
-   5. flatten cards → borders, spacing, and alignment instead of radius + shadow;
-   6. rewrite slop copy → concrete nouns, numbers, and verbs (never "Unlock", "Supercharge", "Seamlessly").
-4. **Re-run the audit** until the score is below the threshold (grade A/B). Do not edit `scripts/audit.mjs` or hide classes to dodge it — remove the actual patterns.
+   If you already have this repo checked out locally, `node bin/unslopped.mjs audit .` is equivalent. Read the **Slop Score** (0–100), the grade, and every signal with `file:line` evidence. Exit code is `1` when the score is at or above the threshold (default 25), so it doubles as a gate.
+2. **Pick one direction, not a mix.** Run `npx -y unslopped-cli directions` to list six directions, and `npx -y unslopped-cli directions <id>` for palette, type, layout moves and starter CSS (`editorial-ink`, `swiss`, `terminal`, `warm-analog`, `luxury-minimal`, `neo-brutalist`). Choose the one that fits the product's audience (or ask the user with two options if it is genuinely ambiguous). State the choice in one line before editing, e.g. "Direction: Editorial Ink".
+3. **Apply fixes in this order** (details and before/after code in `references/fix-recipes.md`; every rule's why + fix is in `docs/RULES.md` or `unslopped explain <rule-id>`):
+   1. kill the gradient / glow / glass / AI-indigo hexes → commit to one background and one accent colour from the direction;
+   2. replace the default font stack → the direction's display + body + mono pairing, with a real type scale; cut back to three typefaces;
+   3. rewrite the hero → left-aligned or asymmetric, specific headline, one primary action, no "future of work" formulas;
+   4. remove decoration emoji, badge soup and tracked-uppercase eyebrows → plain type, numbers, rules, or a real inline SVG;
+   5. flatten cards and shadows → borders, spacing, and alignment instead of radius + shadow; break the equal 3-column grid;
+   6. rewrite slop copy and fake social proof → concrete nouns, numbers, and verbs; remove "Unlock", "Supercharge", "Seamlessly", "Trusted by 10,000+", placeholder "Acme"/"lorem ipsum".
+4. **Re-run the audit** until the score is below the threshold (grade A/B). Do not edit the audit rules, disable rules, or hide classes to dodge it — remove the actual patterns. If a rule is a genuine false positive (e.g. the brand colour really is violet), report that to the user and let them decide about a config override.
 5. **Look at it.** If a browser is available, screenshot at 1366px and 390px; check hierarchy, spacing, contrast (WCAG AA 4.5:1 for body text), and that nothing overflows on mobile.
 6. **Report**: direction chosen, score before → after, the 3–5 highest-impact changes, and anything left as a warning.
 
-## What the audit flags
+## What the audit flags (21 rules)
 
-Purple/indigo gradients, gradient-clipped text, glow blobs, glassmorphism, glow-in-the-dark (slate-950 + neon), default fonts (Inter, Poppins, Montserrat, Roboto, Open Sans, Lato, Nunito), decorative emoji (✨🚀🔥💡⚡🎯…), slop copy ("unlock", "supercharge", "seamlessly", "elevate", "revolutionize", "cutting-edge", "next-gen", "harness the power"…), `rounded-2xl/3xl/full` and large radii, `shadow-xl/2xl` and heavy box-shadows, centred-everything, 3-column feature card grids, fake social proof ("Trusted by", "Join 10,000+", "★★★★★"), and animation spam. The full list with weights lives in `references/slop-patterns.md`.
+- **Colour:** purple/indigo gradients, hard-coded AI-indigo hex values (`#6366f1`, `#8b5cf6`, `#a855f7`…), dark slate + neon accent, gradient-filled buttons, gradient-clipped text.
+- **Surface & depth:** glow blobs / heavy blur, glassmorphism, oversized radii (`rounded-2xl/3xl/full`, ≥16px, pills), heavy drop shadows.
+- **Typography:** default AI fonts (Inter, Poppins, Montserrat, Roboto, Open Sans, Lato, Nunito), tracked-uppercase eyebrow labels, font zoo (4+ typefaces in one file).
+- **Layout:** centred-everything, 3/4-column feature card grid.
+- **Copy:** slop marketing copy ("unlock", "supercharge", "seamlessly", "elevate", "revolutionize", "cutting-edge", "next-gen", "harness the power"…), generic hero formulas ("the future of work", "everything you need to", "10x faster").
+- **Content & proof:** decorative emoji (✨🚀🔥💡⚡🎯…), generic social proof ("Trusted by", "Join 10,000+", "★★★★★"), placeholder copy ("lorem ipsum", "Acme", "example.com", "coming soon").
+- **Motion:** animation spam (`animate-bounce/pulse/spin`, `hover:scale-*`, `transition-all`), gradient/glow keyframe animations.
+
+Scoring: each rule adds `min(hits, cap) × weight` raw points; `score = round(100 × (1 − e^(−raw / 78)))`. Full table: `unslopped rules`, `docs/RULES.md`, `references/slop-patterns.md`.
+
+## Useful extra commands
+
+- `npx -y unslopped-cli rules` / `explain <id>` — list rules or inspect one with why + fix.
+- `npx -y unslopped-cli audit . -f markdown -o report.md` or `-f html -o report.html` — reports to show the user.
+- `npx -y unslopped-cli init` — scaffold `unslopped.config.mjs` (and `--ci` for a GitHub workflow).
+- `npx -y unslopped-cli audit . --plugin ./brand-guard.mjs` — house rules written with `{ name, rules }` (see `docs/PLUGINS.md`).
+- Baseline ratchet for legacy code (`--write-baseline` once, then `--baseline`): only use it when the user asks to adopt gradually, never to hide newly written slop.
 
 ## Rules
 
 - A direction is a constraint: once picked, every colour, font, radius and shadow must come from it. Mixing two directions is how slop comes back.
 - Restyle, don't rebuild. Keep copy's facts, routes and functionality intact.
 - No new heavy dependencies for looks. System font stacks, one optional Google Font, and CSS are enough.
-- Fixing the score by changing the audit script is cheating; the script is the referee.
+- Fixing the score by changing the audit rules is cheating; the audit is the referee. A legitimate rule override belongs in `unslopped.config.mjs`, chosen by the user.

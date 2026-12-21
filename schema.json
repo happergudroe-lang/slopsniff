@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/happergudroe-lang/unslopped/main/schema.json",
+  "title": "unslopped configuration",
+  "description": "Configuration for unslopped-cli. Put it in unslopped.config.json, unslopped.config.mjs or package.json#unslopped.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "description": "Optional label for the config." },
+    "description": { "type": "string" },
+    "extends": {
+      "description": "Presets to start from, applied in order.",
+      "oneOf": [
+        { "enum": ["recommended", "strict", "relaxed"] },
+        { "type": "array", "items": { "enum": ["recommended", "strict", "relaxed"] } }
+      ]
+    },
+    "preset": { "enum": ["recommended", "strict", "relaxed"] },
+    "threshold": {
+      "type": "number", "minimum": 0, "maximum": 100,
+      "description": "Fail at or above this Slop Score. Default 25."
+    },
+    "scoring": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "divisor": { "type": "number", "exclusiveMinimum": 0, "description": "Curve constant: score = 100 * (1 - e^(-raw/divisor)). Smaller = harsher. Default 78." }
+      }
+    },
+    "extensions": {
+      "type": "array", "items": { "type": "string" },
+      "description": "File extensions to scan, with dot, e.g. ['.html', '.tsx']."
+    },
+    "exclude": {
+      "type": "array", "items": { "type": "string" },
+      "description": "Globs to skip, relative to the config file. Supports *, ** and ?."
+    },
+    "excludeDirs": {
+      "type": "array", "items": { "type": "string" },
+      "description": "Directory names never walked."
+    },
+    "rules": {
+      "type": "object",
+      "description": "Per-rule overrides keyed by rule id. 'off' | false | number (weight) | { weight, cap, off }.",
+      "additionalProperties": {
+        "oneOf": [
+          { "enum": ["off", false, true] },
+          { "type": "number", "minimum": 0 },
+          {
+            "type": "object", "additionalProperties": false,
+            "properties": {
+              "off": { "type": "boolean" },
+              "disabled": { "type": "boolean" },
+              "enabled": { "type": "boolean" },
+              "weight": { "type": "number", "minimum": 0 },
+              "cap": { "type": "number", "minimum": 1 }
+            }
+          }
+        ]
+      }
+    },
+    "plugins": {
+      "type": "array",
+      "description": "Rule plugins: relative/absolute module paths, npm package names, or inline { name, rules } objects (in .mjs configs).",
+      "items": { "oneOf": [{ "type": "string" }, { "type": "object" }] }
+    },
+    "baseline": {
+      "description": "Ratchet mode: ignores hits recorded in the baseline file. true | false | file path | { enabled, file }.",
+      "oneOf": [
+        { "type": "boolean" },
+        { "type": "string" },
+        {
+          "type": "object", "additionalProperties": false,
+          "properties": { "enabled": { "type": "boolean" }, "file": { "type": "string" } }
+        }
+      ]
+    }
+  }
+}

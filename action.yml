@@ -1,0 +1,44 @@
+name: 'unslopped'
+description: 'Audit a codebase for the generic AI-generated UI look and fail when the Slop Score reaches the threshold.'
+author: 'AIlab'
+branding:
+  icon: 'eye'
+  color: 'orange'
+
+inputs:
+  path:
+    description: 'File or folder to audit.'
+    required: false
+    default: '.'
+  threshold:
+    description: 'Fail at or above this Slop Score (0-100). Empty = use config or 25.'
+    required: false
+    default: ''
+  format:
+    description: 'Report format: console, json, markdown, html or sarif.'
+    required: false
+    default: 'markdown'
+  output:
+    description: 'Write the report to this file. Empty = stdout.'
+    required: false
+    default: 'unslopped-report.md'
+  args:
+    description: 'Extra arguments, e.g. "--plugin ./tools/brand-guard.mjs --baseline".'
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Run unslopped audit
+      shell: bash
+      run: |
+        set -euo pipefail
+        CMD=(node "$GITHUB_ACTION_PATH/bin/unslopped.mjs" audit "${{ inputs.path }}" --format "${{ inputs.format }}")
+        if [ -n "${{ inputs.threshold }}" ]; then CMD+=(--threshold "${{ inputs.threshold }}"); fi
+        if [ -n "${{ inputs.output }}" ]; then CMD+=(--output "${{ inputs.output }}"); fi
+        if [ -n "${{ inputs.args }}" ]; then
+          read -r -a extra <<< "${{ inputs.args }}"
+          CMD+=("${extra[@]}")
+        fi
+        "${CMD[@]}"

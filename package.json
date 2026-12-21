@@ -1,19 +1,38 @@
 {
-  "name": "unslopped",
-  "version": "1.0.0",
-  "description": "Remove the generic AI-generated look from a vibecoded UI. An agent skill with a static slop audit, six design directions and prioritised fix recipes.",
+  "name": "unslopped-cli",
+  "version": "2.0.0",
+  "description": "Framework for finding and removing the generic AI-generated look from a UI: 21-rule slop audit, config, plugins, reporters (console, JSON, Markdown, HTML, SARIF), baselines and CI.",
   "type": "module",
   "bin": {
-    "unslopped": "scripts/audit.mjs"
+    "unslopped": "bin/unslopped.mjs",
+    "unslopped-cli": "bin/unslopped.mjs"
+  },
+  "main": "src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./rules": "./src/rules/index.mjs",
+    "./reporters": "./src/reporters/index.mjs",
+    "./config": "./src/config.mjs",
+    "./package.json": "./package.json"
   },
   "files": [
-    "SKILL.md",
-    "scripts/",
+    "bin/",
+    "src/",
+    "docs/",
     "references/",
     "examples/",
+    "action.yml",
+    "schema.json",
+    "SKILL.md",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
+  "scripts": {
+    "test": "node --test tests/rules.test.mjs tests/config.test.mjs tests/baseline.test.mjs tests/reporters.test.mjs tests/cli.test.mjs tests/kit.test.mjs",
+    "audit:slop": "node bin/unslopped.mjs audit examples/slop",
+    "audit:clean": "node bin/unslopped.mjs audit examples/unslopped"
+  },
   "keywords": [
     "vibe-coding",
     "agent-skills",
@@ -22,10 +41,24 @@
     "design",
     "ui",
     "anti-ai-slop",
-    "landing-page"
+    "landing-page",
+    "linter",
+    "static-analysis"
   ],
   "license": "MIT",
+  "author": "AIlab (happergudroe-lang)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/happergudroe-lang/unslopped.git"
+  },
+  "homepage": "https://github.com/happergudroe-lang/unslopped#readme",
+  "bugs": {
+    "url": "https://github.com/happergudroe-lang/unslopped/issues"
+  },
   "engines": {
     "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

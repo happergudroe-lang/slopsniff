@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Fixture — slop page must fail the gate
+        run: |
+          if node bin/unslopped.mjs audit examples/slop --quiet; then
+            echo "expected examples/slop to FAIL"; exit 1
+          fi
+
+      - name: Fixture — clean page must pass the gate
+        run: node bin/unslopped.mjs audit examples/unslopped --quiet
+
+      - name: Fixture — React/Tailwind page with the example plugin must fail
+        run: |
+          if node bin/unslopped.mjs audit examples/tailwind-slop --plugin examples/plugins/brand-guard.mjs --quiet; then
+            echo "expected examples/tailwind-slop to FAIL"; exit 1
+          fi
+
+      - name: Build reports in every format
+        run: |
+          node bin/unslopped.mjs audit examples/tailwind-slop -f markdown -o /tmp/report.md || true
+          node bin/unslopped.mjs audit examples/tailwind-slop -f html -o /tmp/report.html || true
+          node bin/unslopped.mjs audit examples/tailwind-slop -f sarif -o /tmp/report.sarif || true
+          test -s /tmp/report.md && test -s /tmp/report.html && test -s /tmp/report.sarif
