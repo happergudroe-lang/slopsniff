@@ -12,7 +12,7 @@ The single-file script becomes a framework. Breaking: the old `scripts/audit.mjs
 - **Plugins**: local paths, npm packages, inline objects, function exports; plugin rules can replace built-ins with the same id.
 - **Reporters**: `console`, `json` (schemaVersion 2), `markdown`, self-contained `html`, `sarif` 2.1.0.
 - **Baseline ratchet**: `--write-baseline`, `--baseline`, fingerprint = rule + file + line text.
-- **CI surface**: `action.yml` composite action, `init --ci` workflow, `.github/workflows/ci.yml`.
+- **CI surface**: `action.yml` composite action and `init --ci` workflow generator.
 - **Programmatic API**: `audit()`, `runAudit()`, `loadConfig()`, `buildRuleSet()`, reporters, `DIRECTIONS`, `findDirection()`.
 - **Directions as data**: `unslopped directions [id] [--json]`, each with palette, type, shape, layout, motion, avoid and starter CSS.
 - **Tests**: 49 cases on `node:test`, zero dev dependencies.
