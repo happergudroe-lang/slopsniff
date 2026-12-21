@@ -1,0 +1,31 @@
+{
+  "name": "unslopped",
+  "version": "1.0.0",
+  "description": "Remove the generic AI-generated look from a vibecoded UI. An agent skill with a static slop audit, six design directions and prioritised fix recipes.",
+  "type": "module",
+  "bin": {
+    "unslopped": "scripts/audit.mjs"
+  },
+  "files": [
+    "SKILL.md",
+    "scripts/",
+    "references/",
+    "examples/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "vibe-coding",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "design",
+    "ui",
+    "anti-ai-slop",
+    "landing-page"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
