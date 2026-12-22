@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.1.6 — 2026-12-22
+
+### Added
+- Same-group sliding pills. The sidebar navigation, the sidebar group filter and the mobile tab bar each move one shared pill between items in the same group: it stretches along the travel direction and settles with a slight overshoot. On phones only the selected tab expands its label, and its icon gives a small bounce when it becomes current.
+- Sticky section bar with scroll progress. Once the content sheet is scrolled, a compact bar under the titlebar shows the name of the section in view and a 2 px progress line; clean single-section reports do not render it.
+- Copy feedback on "Copy list": the icon flips in place to a check, the label reads "Copied", a small "Copied · N fixes" toast appears above the button, and everything resets after 1.8 s. The polite live region stays for screen readers.
+- Appearance switches now use the View Transitions API: the incoming theme is revealed as a circle growing from the control that was pressed. Browsers without `startViewTransition`, and Reduce Motion, switch instantly.
+- Rows revealed by a filter change, and the first paint of the report, settle from a short blur and rise, staggered by row; the chosen filter chip scrolls itself to the centre of the horizontal strip.
+- Dock-style lift on the mobile tab bar (fine pointers only): icons near the pointer grow in proportion to their distance, one frame at a time, and fall back on touch and under Reduce Motion.
+- Press feedback on filter chips, group buttons and tab icons.
+
+### Fixed
+- In light appearance the selected sidebar filter label could look washed out because the sliding pill was painted above its label; the pill now sits behind the buttons.
+
+### Changed
+- README HTML report section and `docs/ARCHITECTURE.md` document the new motion and its fallbacks; preview images regenerated for both appearances.
+
 ## 3.1.5 — 2026-12-22
 
 ### Changed

@@ -1,6 +1,6 @@
 {
   "name": "slopsniff",
-  "version": "3.1.5",
+  "version": "3.1.6",
   "description": "Audit and fix the generic AI-generated look in a UI: 21-rule slop audit with config, plugins, console/JSON/Markdown/HTML/SARIF reporters, baselines and CI.",
   "type": "module",
   "bin": {

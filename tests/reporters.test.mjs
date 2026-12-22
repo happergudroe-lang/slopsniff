@@ -81,6 +81,8 @@ test('html report: glass is confined to the navigation layer and controls are wi
     'class="segmented js-only"', 'name="appearance"', 'data-win="close"', 'data-win="min"', 'data-win="zoom"',
     'id="reopen"', 'id="mini"', 'id="signal-search"', 'id="result-count"', 'data-clear',
     'class="disclose js-only"', 'id="copy-fixes"', 'data-reveal',
+    'class="nav-pill"', 'class="group-pill"', 'class="tab-pill"', 'class="copy-toast" id="copy-toast"',
+    'id="sheet-bar"', 'id="sheet-progress"', 'class="ico ico-copy"', 'class="ico ico-check"',
   ]) assert.ok(html.includes(hook), `missing ${hook}`);
   assert.equal((html.match(/class="[^"]*\bglass\b[^"]*"/g) || []).length, 3, 'only titlebar, sidebar and mobile tab bar use glass');
   assert.ok(!/class="[^"]*\bglass\b[^"]*\bcard\b/.test(html), 'content cards never use liquid glass');
@@ -90,6 +92,8 @@ test('html report: glass is confined to the navigation layer and controls are wi
   assert.match(html, /prefers-reduced-transparency:\s*reduce/);
   assert.match(html, /prefers-contrast:\s*more/);
   assert.match(html, /@media print/);
+  assert.match(html, /::view-transition-new\(root\)/, 'theme switch uses a circular reveal');
+  assert.match(html, /\.animate\(/, 'motion is driven by the Web Animations API');
 });
 
 test('html report: clean report renders a pass verdict without dead sections', async () => {
@@ -101,6 +105,8 @@ test('html report: clean report renders a pass verdict without dead sections', a
   assert.ok(!html.includes('id="signals"'), 'no signals section when clean');
   assert.ok(!html.includes('id="fixes"'), 'no fixes section when clean');
   assert.ok(!html.includes('class="tabbar glass"'), 'no tab bar when there is a single destination');
+  assert.ok(!html.includes('id="sheet-bar"'), 'no sticky section bar when there is a single destination');
+  assert.ok(!html.includes('id="copy-toast"'), 'no copy feedback when there is nothing to copy');
   assert.ok(!html.includes('http://') && !html.includes('https://'));
 });
 

@@ -22,7 +22,7 @@ npx slopsniff audit .
 ```
 
 ```
-  slopsniff v3.1.5  •  examples/slop  •  1 file scanned  •  17 ms
+  slopsniff v3.1.6  •  examples/slop  •  1 file scanned  •  17 ms
 
   SLOP SCORE   86 / 100    Grade F — full slop
   [##########################----]
@@ -60,8 +60,8 @@ npx -y skills@latest add happergudroe-lang/slopsniff --list
 Prefer a file? Each release attaches the skill as a zip with a `SHA256SUMS.txt`:
 
 ```bash
-curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.5/slopsniff-skill-3.1.5.zip
-curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.5/SHA256SUMS.txt
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.6/slopsniff-skill-3.1.6.zip
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.6/SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt   # macOS: shasum -a 256 -c SHA256SUMS.txt
 ```
 
@@ -221,9 +221,12 @@ All formats share the same report object: score, grade, verdict, threshold, per-
 
 - **Overview** — score, verdict, threshold meter, and where the points come from by group (or the rule coverage that ran, on a clean report).
 - **Signals** — search (press `/` to focus it, `Esc` to clear), filter by group from the sidebar or with chips on mobile, and expand evidence past the first two locations with an interruptible height animation.
-- **Fix in this order** — the highest-impact fixes, with a copy button that reports whether the copy succeeded.
+- **Fix in this order** — the highest-impact fixes. The copy button flips its icon to a check, reads "Copied", shows a small "Copied · N fixes" toast, then restores itself after 1.8 s; a polite live region still announces the result to screen readers.
+- **Pills that move like objects** — sidebar navigation, the group filter and the mobile tab bar each slide one shared pill between items; it stretches while travelling and settles with a slight overshoot. Only the selected mobile tab expands its label, and its icon gives a small bounce when it becomes current. On fine pointers, tab bar icons near the cursor lift like a dock.
+- **A sticky section bar** — once the sheet is scrolled, a compact bar shows the current section name and a 2 px scroll-progress line; a clean, single-section report does not render it.
 - **Window controls that do something** — zoom, minimize to a floating bar, close to a reopen pill; double-clicking the titlebar toggles zoom.
-- **Appearance** — Auto / Light / Dark, remembered in `localStorage`; Auto follows `prefers-color-scheme` live.
+- **Appearance** — Auto / Light / Dark, remembered in `localStorage`; Auto follows `prefers-color-scheme` live. Switching reveals the new theme as a circle growing from the pressed control using the View Transitions API, and switches instantly where that is unsupported.
+- **Quiet motion** — filtered rows and the first paint settle from a short blur and rise, staggered per row. Everything that moves is skipped under `prefers-reduced-motion`.
 - **Accessibility** — visible focus rings, labelled controls, a polite live region for the result count, `prefers-reduced-motion`, `prefers-reduced-transparency` and `prefers-contrast: more` fallbacks, plus a print stylesheet that expands every location.
 - **Self-audit** — the rendered clean report is run through slopsniff in the test suite and must score 0.
 

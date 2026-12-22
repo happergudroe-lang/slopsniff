@@ -121,14 +121,17 @@ export function renderHtml(report) {
     ? `<div class="side-groups js-only">
         <p class="side-label" id="groups-label">Filter by group</p>
         <div class="group-list" role="group" aria-labelledby="groups-label">
+          <span class="group-pill" aria-hidden="true"></span>
           <button type="button" class="group-btn" data-group="all" data-side-filter="true" aria-pressed="true"><i class="dot dot-all" aria-hidden="true"></i><span class="g-name">All signals</span><span class="g-pts">${totalSignals}</span></button>
           ${groups.map((g) => `<button type="button" class="group-btn" data-group="${esc(g.id)}" data-side-filter="true" aria-pressed="false"><i class="dot ${groupClass(g.id)}" aria-hidden="true"></i><span class="g-name">${esc(g.label)}</span><span class="g-pts">${g.points} pts</span></button>`).join('')}
         </div>
       </div>`
     : '';
 
+  const copyIcons = `${ICON.copy.replace('<svg', '<svg class="ico ico-copy"')}${ICON.check.replace('<svg', '<svg class="ico ico-check"')}`;
+
   const tabsHtml = navItems
-    .map((n, i) => `<button type="button" class="tab" data-tab="${n.id}"${i === 0 ? ' aria-current="true"' : ''}>${n.icon}<span>${esc(n.id === 'fixes' ? 'Fixes' : n.label)}</span></button>`)
+    .map((n, i) => `<button type="button" class="tab" data-tab="${n.id}" aria-label="${esc(n.label === 'Fix order' ? 'Fixes' : n.label)}"${i === 0 ? ' aria-current="true"' : ''}>${n.icon}<span class="tab-label">${esc(n.id === 'fixes' ? 'Fixes' : n.label)}</span></button>`)
     .join('');
 
   // ---- overview: grade card breakdown
@@ -295,9 +298,10 @@ export function renderHtml(report) {
       <h2 id="fixes-title">Fix in this order</h2>
       <p class="sec-sub">Rules with the most points, highest first.</p>
     </div>
-    <div class="sec-tools">
+    <div class="sec-tools copy-wrap">
       <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
-      <button type="button" class="btn js-only" id="copy-fixes">${ICON.copy}<span>Copy list</span></button>
+      <span class="copy-toast" id="copy-toast" aria-hidden="true"></span>
+      <button type="button" class="btn js-only" id="copy-fixes">${copyIcons}<span class="btn-label">Copy list</span></button>
     </div>
   </div>
   <ol class="fixes-card" id="fixes-list" data-reveal>${fixes
@@ -323,7 +327,11 @@ export function renderHtml(report) {
 </aside>`;
 
   const tabbarHtml = navItems.length > 1
-    ? `<nav class="tabbar glass" aria-label="Report sections">${tabsHtml}</nav>`
+    ? `<nav class="tabbar glass" aria-label="Report sections"><span class="tab-pill" aria-hidden="true"></span>${tabsHtml}</nav>`
+    : '';
+
+  const sheetBarHtml = navItems.length > 1
+    ? `<div class="sheet-bar js-only" id="sheet-bar" data-stuck="false" aria-hidden="true"><div class="sheet-bar-in"><span class="sheet-bar-title" id="sheet-bar-title">${esc(navItems[0].label)}</span></div><span class="sheet-bar-fill" id="sheet-progress"></span></div>`
     : '';
 
   return `<!doctype html>
@@ -362,6 +370,7 @@ export function renderHtml(report) {
   <main class="scroller" id="main" tabindex="0" aria-label="Report content">
     <div class="scroll-edge" aria-hidden="true"></div>
     <div class="sheet">
+      ${sheetBarHtml}
       <div class="sheet-inner">
         ${overviewHtml}
         ${signalsHtml}
