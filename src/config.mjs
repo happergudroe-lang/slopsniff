@@ -145,8 +145,19 @@ function applyLayer(config, raw, layerDir, sources, label) {
   sources.push(label);
 }
 
+let importSequence = 0;
+
+// ESM caches modules by URL. A millisecond timestamp alone can collide when a
+// config or plugin is rewritten and re-imported within the same tick (seen on
+// fast CI runners), which would silently load the previous file. The sequence
+// number and random suffix make every import URL unique.
+function freshImportUrl(absFile) {
+  importSequence += 1;
+  return `${pathToFileURL(absFile).href}?t=${Date.now()}-${importSequence}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 export async function importConfigModule(absFile) {
-  const url = pathToFileURL(absFile).href + `?t=${Date.now()}`;
+  const url = freshImportUrl(absFile);
   try {
     const mod = await import(url);
     return mod.default !== undefined ? mod.default : mod;
@@ -285,7 +296,7 @@ export async function resolvePlugins(specs = [], baseDir = process.cwd()) {
         if (!target) throw new ConfigError(`cannot resolve plugin package "${spec}" from ${baseDir} — is it installed?`);
       }
       try {
-        mod = await import(pathToFileURL(target).href + `?t=${Date.now()}`);
+        mod = await import(freshImportUrl(target));
       } catch (err) {
         throw new ConfigError(`failed to load plugin ${label}: ${err.message}`);
       }
