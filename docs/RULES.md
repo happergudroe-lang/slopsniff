@@ -1,6 +1,6 @@
 # Rules
 
-slopsniff 3.0.0 ships **21 built-in rules**. Every rule is written with the public `defineRule()` API — plugins get exactly the same powers. List them from a terminal with `slopsniff rules`, inspect one with `slopsniff explain <id>`.
+slopsniff 3.1.0 ships **21 built-in rules**. Every rule is written with the public `defineRule()` API — plugins get exactly the same powers. List them from a terminal with `slopsniff rules`, inspect one with `slopsniff explain <id>`.
 
 ## Scoring, in one screen
 

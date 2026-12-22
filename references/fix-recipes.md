@@ -185,7 +185,7 @@ Four checks for any sentence on the page:
 
 ## 9. Definition of done
 
-- `node scripts/audit.mjs --root <project>` exits 0 with a score in the A/B range.
+- `npx -y slopsniff audit .` exits 0 with a score in the A/B range.
 - Rendered at 1366px and 390px: one clear visual hierarchy, left edge aligned, no horizontal scroll, body text contrast ≥ 4.5:1, focus visible on every control.
 - Every colour, font, radius and shadow in the diff comes from the direction you named.
 - No user-facing string says `unlock`, `supercharge`, `seamlessly`, `elevate`, or invites the reader to "take it to the next level".

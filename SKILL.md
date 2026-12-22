@@ -1,6 +1,7 @@
 ---
 name: slopsniff
-description: Remove the generic "AI-generated" look from a vibecoded web UI and give it a real design direction. Use when the user says the site looks AI-made / cheap / template-y / "slop", asks to "make it look designed", "unslop this", "去掉 AI 味", "美化一下", or before shipping any landing page or app UI. Runs the slopsniff CLI (21-rule slop audit, 0-100 score, file:line evidence), picks one concrete design direction, applies prioritised fixes, and re-audits until the Slop Score passes.
+description: Remove the generic "AI-generated" look from a vibecoded web UI and give it a real design direction. This skill should be used when the user says the site looks AI-made, cheap, template-y, or "slop"; asks to "make it look designed", "unslop this", "去掉 AI 味", or "美化一下"; or before shipping a landing page or app UI. Run the slopsniff CLI for a 21-rule audit with file:line evidence, choose one concrete design direction, apply prioritised fixes, inspect desktop and mobile screenshots, and re-audit until the Slop Score passes.
+agent_created: true
 ---
 
 # slopsniff
@@ -9,9 +10,17 @@ AI coding agents converge on the same look: Inter, a purple-to-indigo gradient, 
 
 ## When to use
 
-- The user says the UI "looks AI-generated", "looks like a template", "feels cheap", "太 AI 味", "像模板", or asks you to make it look designed.
+- The user says the UI "looks AI-generated", "looks like a template", "feels cheap", "太 AI 味", "像模板", or asks to make it look designed.
 - Before shipping a landing page, dashboard, or any screen a real person will judge.
-- Right after you finish building a UI, as a self-check before showing the user.
+- Right after finishing a UI, as a self-check before showing the user.
+
+## Install this skill
+
+```bash
+npx -y skills@latest add happergudroe-lang/slopsniff --skill slopsniff
+```
+
+Add `--global` to make it available across projects. Verify discovery with `npx -y skills@latest add happergudroe-lang/slopsniff --list`; the repository root is the skill directory, so `SKILL.md`, `bin/`, `src/`, `references/`, `docs/`, `examples/`, and `assets/` install together.
 
 ## Workflow
 
@@ -33,8 +42,9 @@ AI coding agents converge on the same look: Inter, a purple-to-indigo gradient, 
    5. flatten cards and shadows → borders, spacing, and alignment instead of radius + shadow; break the equal 3-column grid;
    6. rewrite slop copy and fake social proof → concrete nouns, numbers, and verbs; remove "Unlock", "Supercharge", "Seamlessly", "Trusted by 10,000+", placeholder "Acme"/"lorem ipsum".
 4. **Re-run the audit** until the score is below the threshold (grade A/B). Do not edit the audit rules, disable rules, or hide classes to dodge it — remove the actual patterns. If a rule is a genuine false positive (e.g. the brand colour really is violet), report that to the user and let them decide about a config override.
-5. **Look at it.** If a browser is available, screenshot at 1366px and 390px; check hierarchy, spacing, contrast (WCAG AA 4.5:1 for body text), and that nothing overflows on mobile.
-6. **Report**: direction chosen, score before → after, the 3–5 highest-impact changes, and anything left as a warning.
+5. **Look at it.** If a browser is available, screenshot at 1366px and 390px; check hierarchy, spacing, contrast (WCAG AA 4.5:1 for body text), and that nothing overflows on mobile. Use the bundled visual fixtures in `assets/visual-regression/` as a calibration set: `slop-desktop.png` and `slop-mobile.png` show the generated tells; `clean-desktop.png` and `clean-mobile.png` show the same product after an Editorial Ink redesign. Do not treat a passing static score as proof that the rendered page looks good.
+6. **Verify the skill installation.** When installing or debugging this skill, run `node scripts/check-skill.mjs` from the repository root. It validates the frontmatter, referenced files, visual fixtures, and the 90/F → 0/A example audit. Run it again after edits.
+7. **Report**: direction chosen, score before → after, the 3–5 highest-impact changes, screenshot findings at desktop and mobile widths, and anything left as a warning.
 
 ## What the audit flags (21 rules)
 

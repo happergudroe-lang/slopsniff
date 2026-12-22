@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.0 — 2026-12-22
+
+### Added
+- Complete Agent Skill packaging: standard `agent_created` metadata, installation instructions, bundled executable resources, and visual-review workflow.
+- Four Playwright-rendered visual fixtures at 1366px and 390px for the 90/F slop example and the 0/A clean example.
+- `npm run test:skill` validation for metadata, local links, required resources, PNG integrity, npm package contents, and fixture audit scores.
+- `npm run capture:fixtures` to reproduce the screenshots with Playwright.
+
+### Fixed
+- Definition-of-done documentation now invokes the published `slopsniff` CLI instead of the removed `scripts/audit.mjs` path.
+
 ## 3.0.0 — 2026-12-22
 
 Renamed to **slopsniff**. Breaking: the npm package is now `slopsniff` (was `unslopped-cli`), the binary is `slopsniff` (was `unslopped`), config files are `slopsniff.config.*`, the baseline file is `.slopsniff-baseline.json`, the generated workflow is `.github/workflows/slopsniff.yml` and report artifacts are `slopsniff-report.*`.

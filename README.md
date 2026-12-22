@@ -16,7 +16,7 @@ npx slopsniff audit .
 ```
 
 ```
-  slopsniff v3.0.0  •  examples/slop  •  1 file scanned  •  14 ms
+  slopsniff v3.1.0  •  examples/slop  •  1 file scanned  •  14 ms
 
   SLOP SCORE   90 / 100    Grade F — full slop
   [###########################---]
@@ -37,6 +37,33 @@ npx slopsniff audit .
 | `examples/tailwind-slop` (React + JSX) | **86/100 · F · FAIL** | — |
 
 The two `examples/` pages are the same fictional product: the first is what a generator ships, the second is the same content rebuilt in the *Editorial Ink* direction from `slopsniff directions`.
+
+## Install as an Agent Skill
+
+```bash
+npx -y skills@latest add happergudroe-lang/slopsniff --skill slopsniff
+```
+
+Add `--global` to install it for every project. The repository root is a complete Agent Skill: `SKILL.md` provides the workflow, while `bin/`, `src/`, `references/`, `docs/`, `examples/`, and `assets/` provide the executable auditor and its calibration material. Verify discovery before installing:
+
+```bash
+npx -y skills@latest add happergudroe-lang/slopsniff --list
+```
+
+After installation, ask your coding agent to "remove the AI-generated look from this UI" or "run slopsniff before shipping". The skill audits first, chooses one design direction, applies fixes, checks desktop/mobile screenshots, and re-audits.
+
+### Visual test fixtures
+
+The skill ships four Playwright-rendered PNGs in [`assets/visual-regression/`](assets/visual-regression/README.md):
+
+| Before | After |
+| --- | --- |
+| ![Slop desktop](assets/visual-regression/slop-desktop.png) | ![Clean desktop](assets/visual-regression/clean-desktop.png) |
+| **90/100 · F** at 1366px | **0/100 · A** at 1366px |
+| ![Slop mobile](assets/visual-regression/slop-mobile.png) | ![Clean mobile](assets/visual-regression/clean-mobile.png) |
+| **90/100 · F** at 390px | **0/100 · A** at 390px |
+
+Run `npm run test:skill` to validate the skill metadata, linked resources, PNG fixtures, package contents, and both example audit scores.
 
 ## What it checks — 21 rules in 7 groups
 
@@ -231,6 +258,8 @@ src/rules/builtin.mjs    the 21 built-in rules
 src/reporters/           console, json, markdown, html, sarif
 src/directions.mjs       six directions as data
 tests/                   49 tests on Node's built-in runner, no dev dependencies
+scripts/                 skill validation and fixture capture helpers
+assets/visual-regression/ four rendered before/after test images
 examples/                slop, slopsniff, tailwind-slop, plugins
 docs/                    RULES, CONFIG, PLUGINS, CI, ARCHITECTURE
 references/              design directions, fix recipes, pattern field guide
