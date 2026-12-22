@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} — tests, skill check, fixtures
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18', '20', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Run test suite (skill check + 49 tests)
+        run: npm test
+
+      - name: Clean fixture passes the gate
+        run: node bin/slopsniff.mjs audit examples/slopsniff --quiet
+
+      - name: Slop fixture fails the gate (expected exit 1)
+        run: |
+          set +e
+          node bin/slopsniff.mjs audit examples/slop --quiet
+          code=$?
+          set -e
+          echo "slop fixture exit code: $code"
+          test "$code" -eq 1
+
+  action:
+    name: Composite action smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Action on clean fixture (should pass)
+        uses: ./
+        with:
+          path: examples/slopsniff
+          format: markdown
+          output: slopsniff-clean.md
+
+      - name: Action on slop fixture (should fail)
+        id: slop
+        continue-on-error: true
+        uses: ./
+        with:
+          path: examples/slop
+          format: markdown
+          output: slopsniff-slop.md
+
+      - name: Assert action outcomes and reports
+        run: |
+          test "${{ steps.slop.outcome }}" = "failure"
+          grep -q "Grade A" slopsniff-clean.md
+          grep -q "Grade F" slopsniff-slop.md
+          grep -q "86/100" slopsniff-slop.md
+          echo "action smoke test passed"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: slopsniff-reports
+          path: slopsniff-*.md
