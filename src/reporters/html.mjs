@@ -42,9 +42,11 @@ function num(value, fallback = 0) {
  * Self-contained interactive HTML report: one file, inline CSS and JS, no network.
  *
  * The chrome follows Apple's published design guidance without copying Apple assets:
- * Liquid Glass is used only on the navigation layer (titlebar, sidebar, mobile tab bar),
- * content sits on a standard material, motion is short and respects Reduce Motion,
- * and Reduce Transparency / Increase Contrast get solid, legible fallbacks.
+ * live Liquid Glass backdrop blur is used on the navigation layer (titlebar, sidebar,
+ * mobile dock) and the sticky section bar; content sits on a softly tinted sheet with
+ * frosted-glass panels that avoid per-panel blur so scrolling stays at 60 fps. Motion is
+ * short and respects Reduce Motion; Reduce Transparency / Increase Contrast get solid,
+ * legible fallbacks.
  */
 export function renderHtml(report) {
   const pass = report.verdict === 'PASS';

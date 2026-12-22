@@ -74,7 +74,7 @@ test('html report: self-contained document with score, grade and signals', async
   assert.equal((html.match(/<img\b/g) || []).length, 0, 'no raster images');
 });
 
-test('html report: glass is confined to the navigation layer and controls are wired', async () => {
+test('html report: live glass is confined to chrome, content panels are frosted, controls are wired', async () => {
   const html = renderHtml(await slopReport());
   for (const hook of [
     'class="window"', 'class="topbar glass"', 'class="sidebar glass"', 'class="tabbar glass"',
@@ -84,10 +84,15 @@ test('html report: glass is confined to the navigation layer and controls are wi
     'class="nav-pill"', 'class="group-pill"', 'class="tab-pill"', 'class="copy-toast" id="copy-toast"',
     'id="sheet-bar"', 'id="sheet-progress"', 'class="ico ico-copy"', 'class="ico ico-check"',
   ]) assert.ok(html.includes(hook), `missing ${hook}`);
-  assert.equal((html.match(/class="[^"]*\bglass\b[^"]*"/g) || []).length, 3, 'only titlebar, sidebar and mobile tab bar use glass');
-  assert.ok(!/class="[^"]*\bglass\b[^"]*\bcard\b/.test(html), 'content cards never use liquid glass');
+  assert.equal((html.match(/class="[^"]*\bglass\b[^"]*"/g) || []).length, 3, 'only titlebar, sidebar and mobile tab bar carry the live glass class');
+  assert.ok(!/class="[^"]*\bglass\b[^"]*\bcard\b/.test(html), 'content cards never carry the live glass class');
   assert.match(html, /backdrop-filter:\s*var\(--glass-blur\)/);
-  assert.match(html, /--r-window:\s*12px/);
+  assert.match(html, /corner-shape:\s*squircle/);
+  assert.match(html, /--panel-bg:/);
+  assert.match(html, /--panel-tint:/);
+  assert.ok(!html.includes('--panel-blur'), 'content panels must not run per-panel backdrop filters');
+  assert.ok(!html.includes('--control-blur'), 'controls must not run per-control backdrop filters');
+  assert.match(html, /--r-window:\s*22px/);
   assert.match(html, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /prefers-reduced-transparency:\s*reduce/);
   assert.match(html, /prefers-contrast:\s*more/);

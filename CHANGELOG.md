@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.1.9 — 2026-12-22
+
+### Changed
+- Restored round, Apple-style geometry. Window radius is 22 px (was 12), cards 16 px, buttons and pills 9–10 px, search 11 px, segmented control 10 px with an 8 px thumb, chips full capsules, mobile tab bar 28 px; `corner-shape: squircle` adds continuous corners where the browser supports it. The window now sits on a 20 px desktop margin so the corners and shadow read clearly.
+- Brought back Liquid Glass on the outer window. The desktop is a pastel azure/peach/mint/lavender mesh wallpaper (deep blue/magenta/teal/violet in dark mode) that shows around and through the window; toolbar, sidebar, mobile dock, reopened and minimised capsules use translucent tinted glass with a specular gradient, inset rim, the pointer-tracked radial sheen and a crisp outer window rim.
+- Gave the inner small windows the same material: the content sheet carries a soft fixed ambient wash, and the grade card, metadata inspector, signal list, fix list and empty state are frosted glass panels with translucent fill, a diagonal specular sheen, a bright perimeter edge and layered shadows. Buttons, chips, the search field and the copy toast use matching translucent fills and highlights.
+- Kept scrolling and transitions at 60 fps: live `backdrop-filter` is limited to the `.glass` chrome, the sticky section bar while stuck and the mobile dock; the inner panels are translucent over an already smooth wash instead of each running a blur pass. Re-measured on a GPU-enabled Chromium: per-frame scroll, filter, nav scroll, disclosure, copy, dock hover, theme switch and 4× CPU-throttled mobile taps stay at 60 fps (one 50 ms frame on the mobile chip filter); the previous inner-panel blur dropped fast scroll to roughly half that.
+- Tuned glass label tokens (`--ink-glass-*`) and dark glass opacity so secondary text on the colourful chrome stays above 4.5:1 in both appearances.
+
+
 ## 3.1.8 — 2026-12-22
 
 ### Changed

@@ -22,7 +22,7 @@ npx slopsniff audit .
 ```
 
 ```
-  slopsniff v3.1.8  •  examples/slop  •  1 file scanned  •  17 ms
+  slopsniff v3.1.9  •  examples/slop  •  1 file scanned  •  17 ms
 
   SLOP SCORE   86 / 100    Grade F — full slop
   [##########################----]
@@ -60,8 +60,8 @@ npx -y skills@latest add happergudroe-lang/slopsniff --list
 Prefer a file? Each release attaches the skill as a zip with a `SHA256SUMS.txt`:
 
 ```bash
-curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.8/slopsniff-skill-3.1.8.zip
-curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.8/SHA256SUMS.txt
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.9/slopsniff-skill-3.1.9.zip
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.9/SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt   # macOS: shasum -a 256 -c SHA256SUMS.txt
 ```
 
@@ -215,7 +215,7 @@ All formats share the same report object: score, grade, verdict, threshold, per-
 
 ### The HTML report
 
-`-f html -o report.html` writes one self-contained file: inline CSS and JS, no network requests, no web fonts, no images. It opens as a macOS-style split view: one full-width Liquid Glass toolbar, a full-height translucent sidebar that samples a muted desktop wallpaper behind the window, and a flush content surface on a standard opaque material so text keeps its contrast. On phones the report is full-bleed with a floating Liquid Glass tab bar. The palette is deliberately quiet — neutral gray surfaces, hairline separators, one blue accent for interaction, colour reserved for the verdict — while depth comes from real material cues: 0.5 px borders, soft layered shadows, recessed fields and raised controls.
+`-f html -o report.html` writes one self-contained file: inline CSS and JS, no network requests, no web fonts, no images. It opens as a macOS Tahoe-style split view: a 22 px squircle-cornered window on a pastel azure/peach/mint/lavender mesh wallpaper, a full-width Liquid Glass toolbar and a full-height glass sidebar that saturate the colour behind them, and an inner sheet carrying the same ambient wash. The small windows inside — the grade card, metadata inspector, signal and fix lists — are frosted glass panels: translucent white (or dark) fill, a diagonal specular sheen, a bright inner rim and layered depth. Live `backdrop-filter` blur is limited to the toolbar, sidebar, mobile dock, reopened/minimised capsules and the sticky section bar, so inner panels keep the material look at a steady 60 fps while scrolling. On phones the report is full-bleed with a floating Liquid Glass tab bar. Depth comes from 0.5 px hairlines, perimeter glass rims, soft layered shadows, recessed fields, raised gradient controls and press-in feedback.
 
 ![slopsniff HTML report — light appearance](assets/report-preview.png)
 
