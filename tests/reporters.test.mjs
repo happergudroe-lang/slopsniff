@@ -71,7 +71,7 @@ test('html report: self-contained document with score, grade and signals', async
 
 test('html report escapes hostile strings from scanned files and plugin rules', () => {
   const fake = {
-    tool: 'slopsniff', version: '3.1.1', target: '<img src=x onerror=alert(1)>', filesScanned: 1, rulesEvaluated: 1,
+    tool: 'slopsniff', version: '3.1.2', target: '<img src=x onerror=alert(1)>', filesScanned: 1, rulesEvaluated: 1,
     durationMs: 1, rawPoints: 10, score: 50, grade: 'D', gradeText: 'heavy slop', threshold: 25, verdict: 'FAIL',
     baseline: { enabled: false, ignored: 0 }, topFixes: [{ id: 'x', tip: '<script>alert(2)</script>' }],
     signals: [{
