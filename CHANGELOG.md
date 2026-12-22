@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.2 — 2026-12-22
+
+Release retry after npm reserved the previous staged version number. Contents remain the verified Agent Skill package with visual fixtures and validation scripts.
+
 ## 3.1.1 — 2026-12-22
 
 Release retry after npm retained a staged 3.1.0 record from a failed browser authorization. Contents are identical to 3.1.0: complete Agent Skill packaging, visual fixtures, and deterministic skill validation.
