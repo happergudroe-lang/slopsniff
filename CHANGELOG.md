@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.1.5 — 2026-12-22
+
+### Changed
+- Rewrote the HTML report as a calm, Apple-inspired report window: rounded frame, Liquid Glass titlebar, sidebar and mobile tab bar over a standard content surface, concentric radii, and system typography instead of the dense editorial table. Glass is limited to the navigation layer, following Apple's HIG guidance; no Apple assets, symbols or code are used.
+- The report is now interactive: animated score and meter, section scroll-spy with a sliding sidebar indicator, live search (`/` to focus, `Esc` to clear), group filters synced between sidebar and mobile chips, expandable evidence with an interruptible height animation, Auto/Light/Dark appearance that persists and follows the system, working zoom / minimize / close window controls, and a copy button for the fix list.
+- Accessibility and fallbacks: Reduce Motion turns off transitions and long animations, Reduce Transparency swaps glass for solid surfaces, Increase Contrast strengthens text and borders, and print expands to a flat, complete document.
+- Added `assets/report-preview.png` and `assets/report-preview-dark.png`, used in the README's new HTML report section.
+- Updated test counts to 52 in README, CONTRIBUTING, ARCHITECTURE and CI.
+
+### Added
+- `src/reporters/html-assets.mjs`: the report's design-token CSS and dependency-free behaviour script, kept separate from the markup renderer.
+- Tests for the clean report passing slopsniff's own audit with score 0, for glass being confined to the navigation layer, and for hostile strings staying escaped in data and class attributes.
+
 ## 3.1.4 — 2026-12-22
 
 ### Fixed

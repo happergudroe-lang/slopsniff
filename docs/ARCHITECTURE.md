@@ -29,9 +29,32 @@ argv ──► cli.mjs ──► loadConfig() ──► buildRuleSet() ──►
 | `src/rules/builtin.mjs` | The 21 built-ins, written with the public API only |
 | `src/rules/index.mjs` | Registry helpers: `effectiveRules(allRules, overrides)` |
 | `src/reporters/*.mjs` | Pure renderers over a report object; `renderReport(format, report, opts)` dispatches |
+| `src/reporters/html.mjs` + `html-assets.mjs` | Self-contained HTML report: markup/escaping in `html.mjs`, tokenised CSS and dependency-free behaviour in `html-assets.mjs` |
 | `src/directions.mjs` | Six directions as structured data (palette, type, shape, layout, motion, avoid, starter CSS) |
 | `src/util.mjs` | `globToRegExp`, `escapeHtml`, `truncate`, `sha1hex`, padding |
 | `src/version.mjs` | `VERSION`, `REPORT_SCHEMA_VERSION` |
+
+## HTML report: design basis
+
+The HTML reporter is a single file with inline CSS and JS and no network access. Its interaction model is built from Apple's public design guidance; the implementation is original and uses no Apple assets, SF Symbols, fonts or source code.
+
+| Source | What the report takes from it |
+| --- | --- |
+| [HIG — Materials](https://developer.apple.com/design/human-interface-guidelines/materials) | Liquid Glass is a functional layer for controls and navigation, not content. Use the regular variant where text sits on top, avoid glass on glass, keep content on standard materials. |
+| [HIG — Motion](https://developer.apple.com/design/human-interface-guidelines/motion) | Motion is purposeful, brief and optional; avoid idle loops; let people cancel or skip it. |
+| [HIG — Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) | Respond to Reduce Motion, Reduce Transparency and Increase Contrast; meet at least 4.5:1 for body text; never use colour as the only signal (verdicts carry a label and an icon). |
+| [WWDC25 session 219 — Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/) | Light responds to the geometry and motion of the pointer; scroll edge effects dissolve content as it passes under floating bars; sidebar-scale glass picks up ambient colour; tinting is reserved for emphasis. |
+| [WWDC18 session 803 — Designing Fluid Interfaces](https://developer.apple.com/videos/play/wwdc2018/803/) | Respond on press, anchor transitions to the element's current on-screen geometry and keep them interruptible. |
+
+Implementation map:
+
+- **Where glass is allowed**: exactly three elements — `header.topbar`, `aside.sidebar`, `nav.tabbar` (mobile only). The content sheet (`.scroller`), cards and controls use opaque or standard translucent surfaces. A unit test asserts the glass class count and that no card carries it.
+- **Material**: translucent background + `backdrop-filter` (with the `-webkit-` prefix) via `--glass-blur`, an inset top rim highlight, and a pointer-tracked radial sheen whose position is lerped in `requestAnimationFrame` and degraded to a static sheen under Reduce Motion. Browsers do not expose Apple's native lensing shader; this is a web material, not a claim of pixel parity. Under `prefers-reduced-transparency: reduce` the glass falls back to a solid surface.
+- **Scroll edge**: `.scroll-edge` is a sticky, masked `backdrop-filter` strip under the titlebar; content scrolls underneath the floating glass bar inside the window.
+- **Motion**: CSS transitions serve hover/press feedback; WAAPI FLIP handles zoom, minimise/restore; the evidence disclosure animates height with `cubic-bezier(0.32, 0.72, 0, 1)` and cancels any in-flight animation before measuring. `prefers-reduced-motion: reduce` removes transitions/animations and the script checks the same media query for every animated path.
+- **State**: appearance preference is stored under `slopsniff.report.theme` inside a `try/catch` (storage can be blocked on `file://`); Auto resolves through `matchMedia('(prefers-color-scheme: dark)')` and listens for changes.
+- **Self-audit**: the CSS is written with tokens (`--r-window`, `--glass-blur`, `--card-shadow`, …) rather than scattered literals, and `tests/reporters.test.mjs` writes the clean report to a temp file and asserts `audit()` returns score 0. Any new literal that trips a built-in rule fails the suite.
+- **No-JS and print**: without JavaScript the report is a static document with every evidence location visible and non-functional controls hidden; print CSS flattens the window, hides chrome, and expands all rows and locations, including when the window was closed or minimised on screen.
 
 ## Rule contract
 
@@ -94,14 +117,14 @@ Reporters are pure functions `report → string`. Adding a format means adding o
 
 ## Tests
 
-`npm test` runs 49 cases on `node:test` with no dev dependencies, across six files:
+`npm test` runs 52 cases on `node:test` with no dev dependencies, across six files:
 
 | File | Covers |
 | --- | --- |
 | `tests/rules.test.mjs` | Rule registry, fixture scores (slop 86 F, clean 0 A, tailwind 86 F), new rules, computed rules, caps, determinism |
 | `tests/config.test.mjs` | Defaults, presets, mjs/json/package.json configs, overrides, inline and file plugins, validation errors, CLI precedence |
 | `tests/baseline.test.mjs` | Write, ratchet pass, regression fail, missing and corrupt baselines, config-enabled baseline |
-| `tests/reporters.test.mjs` | Console (plain/colour/quiet), JSON shape, Markdown, HTML content and escaping, SARIF 2.1.0, dispatcher |
+| `tests/reporters.test.mjs` | Console (plain/colour/quiet), JSON shape, Markdown, HTML content, glass-layer scope, clean-report self-audit and escaping, SARIF 2.1.0, dispatcher |
 | `tests/cli.test.mjs` | Exit codes, JSON output, threshold, disable/exclude, `-o` files, usage errors, `rules`/`explain`/`directions`, `init` scaffold, baseline workflow |
 | `tests/kit.test.mjs` | `defineRule`/`definePlugin`/`effectiveRules` validation and freezing, built-in overrides, glob compiler, helpers |
 

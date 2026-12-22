@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { audit, renderConsole, renderJson, renderMarkdown, renderHtml, renderSarif, renderReport } from '../src/index.mjs';
@@ -62,11 +64,58 @@ test('html report: self-contained document with score, grade and signals', async
   const html = renderHtml(report);
   assert.match(html, /^<!doctype html>/);
   assert.ok(html.includes(`<title>slopsniff report — ${report.score}/100 (Grade ${report.grade})</title>`));
-  assert.ok(html.includes(`<p class="score">${report.score}<span>/ 100</span></p>`));
+  assert.ok(html.includes(`<p class="score" id="score" role="img" aria-label="Slop score ${report.score} out of 100"><span class="score-num" id="score-num" aria-hidden="true">${report.score}</span><span class="score-max" aria-hidden="true">/ 100</span></p>`));
   assert.ok(html.includes('>F</div>'));
   assert.ok(html.includes('Purple / indigo gradients'));
   assert.ok(html.includes('Fix in this order'));
   assert.ok(!html.includes('http://') && !html.includes('https://'), 'no external resources in the report');
+  assert.equal((html.match(/<script\b/g) || []).length, 2, 'two inline scripts: theme bootstrap + behaviour');
+  assert.equal((html.match(/<link\b/g) || []).length, 0, 'no linked stylesheets or icons');
+  assert.equal((html.match(/<img\b/g) || []).length, 0, 'no raster images');
+});
+
+test('html report: glass is confined to the navigation layer and controls are wired', async () => {
+  const html = renderHtml(await slopReport());
+  for (const hook of [
+    'class="window"', 'class="topbar glass"', 'class="sidebar glass"', 'class="tabbar glass"',
+    'class="segmented js-only"', 'name="appearance"', 'data-win="close"', 'data-win="min"', 'data-win="zoom"',
+    'id="reopen"', 'id="mini"', 'id="signal-search"', 'id="result-count"', 'data-clear',
+    'class="disclose js-only"', 'id="copy-fixes"', 'data-reveal',
+  ]) assert.ok(html.includes(hook), `missing ${hook}`);
+  assert.equal((html.match(/class="[^"]*\bglass\b[^"]*"/g) || []).length, 3, 'only titlebar, sidebar and mobile tab bar use glass');
+  assert.ok(!/class="[^"]*\bglass\b[^"]*\bcard\b/.test(html), 'content cards never use liquid glass');
+  assert.match(html, /backdrop-filter:\s*var\(--glass-blur\)/);
+  assert.match(html, /--r-window:\s*28px/);
+  assert.match(html, /prefers-reduced-motion:\s*reduce/);
+  assert.match(html, /prefers-reduced-transparency:\s*reduce/);
+  assert.match(html, /prefers-contrast:\s*more/);
+  assert.match(html, /@media print/);
+});
+
+test('html report: clean report renders a pass verdict without dead sections', async () => {
+  const clean = await audit({ targets: ['examples/slopsniff'], cwd: ROOT });
+  const html = renderHtml(clean);
+  assert.ok(html.includes('data-verdict="pass"'));
+  assert.ok(html.includes('Grade A'));
+  assert.ok(html.includes('No slop signals found. This UI has its own face.'));
+  assert.ok(!html.includes('id="signals"'), 'no signals section when clean');
+  assert.ok(!html.includes('id="fixes"'), 'no fixes section when clean');
+  assert.ok(!html.includes('class="tabbar glass"'), 'no tab bar when there is a single destination');
+  assert.ok(!html.includes('http://') && !html.includes('https://'));
+});
+
+test('html report: the clean report passes the audit with zero signals', async () => {
+  const clean = await audit({ targets: ['examples/slopsniff'], cwd: ROOT });
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'slopsniff-html-'));
+  const file = path.join(dir, 'report.html');
+  try {
+    await fs.writeFile(file, renderHtml(clean), 'utf8');
+    const self = await audit({ targets: [file], cwd: dir });
+    assert.equal(self.score, 0, `report tripped its own rules: ${self.signals.map((s) => `${s.id}:${s.hits}`).join(', ')}`);
+    assert.equal(self.verdict, 'PASS');
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
 });
 
 test('html report escapes hostile strings from scanned files and plugin rules', () => {
@@ -84,6 +133,10 @@ test('html report escapes hostile strings from scanned files and plugin rules', 
   assert.ok(!html.includes('<script>alert'), 'script tags must be escaped');
   assert.ok(!html.includes('<img src=x'), 'img tags must be escaped');
   assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+  assert.ok(html.includes('data-group="custom&lt;script&gt;"'), 'group ids are escaped in data attributes');
+  assert.ok(html.includes('class="bar-row dot-custom&lt;script&gt;"'), 'group ids are escaped in class attributes');
+  assert.ok(html.includes('class="sig-tip">&lt;script&gt;alert(1)&lt;/script&gt;</p>'));
+  assert.ok(!/style="[^"]*alert/.test(html), 'no untrusted data reaches style attributes');
 });
 
 test('sarif report: 2.1.0 structure, rule descriptors and located results', async () => {

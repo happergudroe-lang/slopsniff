@@ -7,7 +7,7 @@ Thanks for helping make the audit less gameable and easier to act on. Bug report
 ```bash
 git clone https://github.com/happergudroe-lang/slopsniff.git
 cd slopsniff
-npm test            # skill check + 49 tests (Node >= 18, zero install)
+npm test            # skill check + 52 tests (Node >= 18, zero install)
 npm run audit:slop  # examples/slop should report 86/100, F, exit 1
 npm run audit:clean # examples/slopsniff should report 0/100, A, exit 0
 ```

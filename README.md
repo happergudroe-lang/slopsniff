@@ -22,7 +22,7 @@ npx slopsniff audit .
 ```
 
 ```
-  slopsniff v3.1.4  •  examples/slop  •  1 file scanned  •  17 ms
+  slopsniff v3.1.5  •  examples/slop  •  1 file scanned  •  17 ms
 
   SLOP SCORE   86 / 100    Grade F — full slop
   [##########################----]
@@ -60,8 +60,8 @@ npx -y skills@latest add happergudroe-lang/slopsniff --list
 Prefer a file? Each release attaches the skill as a zip with a `SHA256SUMS.txt`:
 
 ```bash
-curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.4/slopsniff-skill-3.1.4.zip
-curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.4/SHA256SUMS.txt
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.5/slopsniff-skill-3.1.5.zip
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.5/SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt   # macOS: shasum -a 256 -c SHA256SUMS.txt
 ```
 
@@ -207,11 +207,27 @@ export default {
 npx slopsniff audit .                                # console (colour on a TTY)
 npx slopsniff audit . --json                         # machine readable, schemaVersion 2
 npx slopsniff audit . -f markdown -o report.md       # PR comments / artifacts
-npx slopsniff audit . -f html -o report.html         # self-contained visual report, no network
+npx slopsniff audit . -f html -o report.html         # interactive report window, one file, no network
 npx slopsniff audit . -f sarif -o slopsniff.sarif    # SARIF 2.1.0 for code scanning
 ```
 
 All formats share the same report object: score, grade, verdict, threshold, per-signal hits/points/locations, `byGroup`, `topFixes`, `ruleCatalog`, `baseline`, `ruleErrors`.
+
+### The HTML report
+
+`-f html -o report.html` writes one self-contained file: inline CSS and JS, no network requests, no web fonts, no images. It opens as a rounded report window with a Liquid Glass titlebar, sidebar and — on phones — a floating tab bar, while the report itself stays on a standard content surface so text keeps its contrast.
+
+![slopsniff HTML report — light appearance](assets/report-preview.png)
+
+- **Overview** — score, verdict, threshold meter, and where the points come from by group (or the rule coverage that ran, on a clean report).
+- **Signals** — search (press `/` to focus it, `Esc` to clear), filter by group from the sidebar or with chips on mobile, and expand evidence past the first two locations with an interruptible height animation.
+- **Fix in this order** — the highest-impact fixes, with a copy button that reports whether the copy succeeded.
+- **Window controls that do something** — zoom, minimize to a floating bar, close to a reopen pill; double-clicking the titlebar toggles zoom.
+- **Appearance** — Auto / Light / Dark, remembered in `localStorage`; Auto follows `prefers-color-scheme` live.
+- **Accessibility** — visible focus rings, labelled controls, a polite live region for the result count, `prefers-reduced-motion`, `prefers-reduced-transparency` and `prefers-contrast: more` fallbacks, plus a print stylesheet that expands every location.
+- **Self-audit** — the rendered clean report is run through slopsniff in the test suite and must score 0.
+
+Design notes and sources are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#html-report-design-basis). No Apple assets, SF Symbols, fonts or code are used.
 
 ## CI and agents
 
@@ -270,9 +286,9 @@ src/engine.mjs           file walking, rule execution, scoring, baseline filteri
 src/config.mjs           config discovery/merging, plugins, baseline IO
 src/kit.mjs              defineRule / definePlugin / defineConfig
 src/rules/builtin.mjs    the 21 built-in rules
-src/reporters/           console, json, markdown, html, sarif
+src/reporters/           console, json, markdown, html (interactive), sarif
 src/directions.mjs       six directions as data
-tests/                   49 tests on Node's built-in runner, no dev dependencies
+tests/                   52 tests on Node's built-in runner, no dev dependencies
 scripts/                 skill validation and fixture capture helpers
 assets/visual-regression/ four rendered before/after test images
 examples/                slop, slopsniff, tailwind-slop, plugins
