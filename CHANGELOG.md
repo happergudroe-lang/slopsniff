@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.7 — 2026-12-22
+
+### Changed
+- Palette moved to untinted macOS-style grays: the blue-slate surfaces are gone, replaced by neutral window chrome, sidebar, content sheet and card colors, and the colourful desktop aura behind the window is removed for a flat backdrop.
+- One accent colour carries interaction. The seven-colour per-group palette was removed: sidebar filters, signal chips, mobile filter buttons and coverage tags are plain text, and the "Points by group" bars and counts are monochrome. Red and green now appear only for the verdict and pass/fail states.
+- Decorative coloured dots were removed from filters, chips, bars and tags; the only dots left are the semantic status dots in the minimise bar and reopen pill.
+- Tighter geometry: window radius 16px, glass and panels 12–14px, cards 12px, controls 8px, chips 7px. Cards, buttons, inputs and pills are flat with hairline borders instead of layered drop shadows.
+- Typography calmed down: "Slop score", "Points by group", "Filter by group" and the metadata table labels are sentence-case medium weights instead of tracked uppercase micro-labels; the score tops out at 96px instead of 118px and section headings are 22px.
+- The grade tile is now a plain 52px glyph rather than a tinted 76px rounded square, and the verdict chip is an icon and text label without a pill background.
+- README HTML report section and `docs/ARCHITECTURE.md` note the neutral palette and radius/shadow rules; `assets/report-preview*.png` regenerated.
+
 ## 3.1.6 — 2026-12-22
 
 ### Added

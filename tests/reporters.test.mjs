@@ -87,7 +87,7 @@ test('html report: glass is confined to the navigation layer and controls are wi
   assert.equal((html.match(/class="[^"]*\bglass\b[^"]*"/g) || []).length, 3, 'only titlebar, sidebar and mobile tab bar use glass');
   assert.ok(!/class="[^"]*\bglass\b[^"]*\bcard\b/.test(html), 'content cards never use liquid glass');
   assert.match(html, /backdrop-filter:\s*var\(--glass-blur\)/);
-  assert.match(html, /--r-window:\s*28px/);
+  assert.match(html, /--r-window:\s*16px/);
   assert.match(html, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /prefers-reduced-transparency:\s*reduce/);
   assert.match(html, /prefers-contrast:\s*more/);
@@ -140,7 +140,7 @@ test('html report escapes hostile strings from scanned files and plugin rules', 
   assert.ok(!html.includes('<img src=x'), 'img tags must be escaped');
   assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
   assert.ok(html.includes('data-group="custom&lt;script&gt;"'), 'group ids are escaped in data attributes');
-  assert.ok(html.includes('class="bar-row dot-custom&lt;script&gt;"'), 'group ids are escaped in class attributes');
+  assert.ok(html.includes('<span class="chip">custom&lt;script&gt;</span>'), 'group labels are escaped in signal chips');
   assert.ok(html.includes('class="sig-tip">&lt;script&gt;alert(1)&lt;/script&gt;</p>'));
   assert.ok(!/style="[^"]*alert/.test(html), 'no untrusted data reaches style attributes');
 });

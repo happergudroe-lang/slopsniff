@@ -37,9 +37,6 @@ function num(value, fallback = 0) {
   return Number.isFinite(n) ? n : fallback;
 }
 
-function groupClass(group) {
-  return `dot-${esc(group)}`;
-}
 
 /**
  * Self-contained interactive HTML report: one file, inline CSS and JS, no network.
@@ -122,8 +119,8 @@ export function renderHtml(report) {
         <p class="side-label" id="groups-label">Filter by group</p>
         <div class="group-list" role="group" aria-labelledby="groups-label">
           <span class="group-pill" aria-hidden="true"></span>
-          <button type="button" class="group-btn" data-group="all" data-side-filter="true" aria-pressed="true"><i class="dot dot-all" aria-hidden="true"></i><span class="g-name">All signals</span><span class="g-pts">${totalSignals}</span></button>
-          ${groups.map((g) => `<button type="button" class="group-btn" data-group="${esc(g.id)}" data-side-filter="true" aria-pressed="false"><i class="dot ${groupClass(g.id)}" aria-hidden="true"></i><span class="g-name">${esc(g.label)}</span><span class="g-pts">${g.points} pts</span></button>`).join('')}
+          <button type="button" class="group-btn" data-group="all" data-side-filter="true" aria-pressed="true"><span class="g-name">All signals</span><span class="g-pts">${totalSignals}</span></button>
+          ${groups.map((g) => `<button type="button" class="group-btn" data-group="${esc(g.id)}" data-side-filter="true" aria-pressed="false"><span class="g-name">${esc(g.label)}</span><span class="g-pts">${g.points} pts</span></button>`).join('')}
         </div>
       </div>`
     : '';
@@ -140,13 +137,13 @@ export function renderHtml(report) {
     const bars = groups
       .map((g) => {
         const pct = Math.max(0, Math.min(100, (g.points / maxGroupPoints) * 100));
-        return `<li class="bar-row ${groupClass(g.id)}"><span class="bar-label"><i class="dot" aria-hidden="true"></i>${esc(g.label)}</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--w:${pct.toFixed(1)}%"></span></span><span class="bar-val">${g.points}<span> pts</span></span></li>`;
+        return `<li class="bar-row"><span class="bar-label">${esc(g.label)}</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="--w:${pct.toFixed(1)}%"></span></span><span class="bar-val">${g.points}<span> pts</span></span></li>`;
       })
       .join('');
     breakdownHtml = `<p class="card-label">Points by group</p><ul class="bars">${bars}</ul>`;
   } else {
     const list = coverage.length
-      ? `<div class="coverage-tags">${coverage.map((c) => `<span class="tag"><i class="dot ${groupClass(c.id)}" aria-hidden="true"></i>${esc(c.label)} · ${c.count}</span>`).join('')}</div>`
+      ? `<div class="coverage-tags">${coverage.map((c) => `<span class="tag">${esc(c.label)} · ${c.count}</span>`).join('')}</div>`
       : '';
     breakdownHtml = `<p class="card-label">Checks run</p><p class="coverage-line">${rulesEvaluated} rule${rulesEvaluated === 1 ? '' : 's'} evaluated${coverage.length ? ` across ${coverage.length} group${coverage.length === 1 ? '' : 's'}` : ''} on ${filesScanned} file${filesScanned === 1 ? '' : 's'}.</p>${list}`;
   }
@@ -245,7 +242,7 @@ export function renderHtml(report) {
           <span class="sig-points"><b>${points}</b><span>pts</span></span>
         </div>
         <div class="sig-meta">
-          <span class="chip"><i class="dot ${groupClass(grp)}" aria-hidden="true"></i>${esc(GROUP_LABEL[grp] || grp)}</span>
+          <span class="chip">${esc(GROUP_LABEL[grp] || grp)}</span>
           <span class="sig-calc">${esc(calcText)}</span>
         </div>
         <p class="sig-tip">${esc(r.tip ?? '')}</p>
@@ -255,7 +252,7 @@ export function renderHtml(report) {
     .join('\n');
 
   const chipsHtml = groups
-    .map((g) => `<button type="button" class="chip-btn" data-group="${esc(g.id)}" aria-pressed="false"><i class="dot ${groupClass(g.id)}" aria-hidden="true"></i>${esc(g.label)} <span class="g-pts">${g.points} pts</span></button>`)
+    .map((g) => `<button type="button" class="chip-btn" data-group="${esc(g.id)}" aria-pressed="false">${esc(g.label)} <span class="g-pts">${g.points} pts</span></button>`)
     .join('');
 
   const signalsHtml = hasSignals
