@@ -87,7 +87,7 @@ test('html report: glass is confined to the navigation layer and controls are wi
   assert.equal((html.match(/class="[^"]*\bglass\b[^"]*"/g) || []).length, 3, 'only titlebar, sidebar and mobile tab bar use glass');
   assert.ok(!/class="[^"]*\bglass\b[^"]*\bcard\b/.test(html), 'content cards never use liquid glass');
   assert.match(html, /backdrop-filter:\s*var\(--glass-blur\)/);
-  assert.match(html, /--r-window:\s*16px/);
+  assert.match(html, /--r-window:\s*12px/);
   assert.match(html, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /prefers-reduced-transparency:\s*reduce/);
   assert.match(html, /prefers-contrast:\s*more/);

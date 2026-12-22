@@ -22,7 +22,7 @@ npx slopsniff audit .
 ```
 
 ```
-  slopsniff v3.1.7  •  examples/slop  •  1 file scanned  •  17 ms
+  slopsniff v3.1.8  •  examples/slop  •  1 file scanned  •  17 ms
 
   SLOP SCORE   86 / 100    Grade F — full slop
   [##########################----]
@@ -60,8 +60,8 @@ npx -y skills@latest add happergudroe-lang/slopsniff --list
 Prefer a file? Each release attaches the skill as a zip with a `SHA256SUMS.txt`:
 
 ```bash
-curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.7/slopsniff-skill-3.1.7.zip
-curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.7/SHA256SUMS.txt
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.8/slopsniff-skill-3.1.8.zip
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.8/SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt   # macOS: shasum -a 256 -c SHA256SUMS.txt
 ```
 
@@ -215,7 +215,7 @@ All formats share the same report object: score, grade, verdict, threshold, per-
 
 ### The HTML report
 
-`-f html -o report.html` writes one self-contained file: inline CSS and JS, no network requests, no web fonts, no images. It opens as a rounded report window with a Liquid Glass titlebar, sidebar and — on phones — a floating tab bar, while the report itself stays on a standard content surface so text keeps its contrast. The palette is deliberately quiet: untinted gray surfaces, hairline separators, one blue accent for interaction, and colour reserved for the verdict.
+`-f html -o report.html` writes one self-contained file: inline CSS and JS, no network requests, no web fonts, no images. It opens as a macOS-style split view: one full-width Liquid Glass toolbar, a full-height translucent sidebar that samples a muted desktop wallpaper behind the window, and a flush content surface on a standard opaque material so text keeps its contrast. On phones the report is full-bleed with a floating Liquid Glass tab bar. The palette is deliberately quiet — neutral gray surfaces, hairline separators, one blue accent for interaction, colour reserved for the verdict — while depth comes from real material cues: 0.5 px borders, soft layered shadows, recessed fields and raised controls.
 
 ![slopsniff HTML report — light appearance](assets/report-preview.png)
 

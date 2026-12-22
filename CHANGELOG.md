@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.8 — 2026-12-22
+
+### Changed
+- Rebuilt the report chrome as a real macOS split view instead of panels floating inside a window: one full-width translucent toolbar (traffic lights, centred window title, appearance control), a full-height sidebar below it separated by a hairline, and a flush content surface that runs to the window edges. The inner gutters, rounded inner frames and double borders are gone.
+- Brought back material depth in the neutral palette. A muted, low-saturation desktop wallpaper sits behind the window; the toolbar and sidebar are Liquid Glass that blur and saturate it (30 px blur, specular top rim, pointer sheen), while content stays on an opaque standard surface.
+- Restored tactile control details: 0.5 px hairline borders, soft layered card shadows, a recessed segmented-control track, inset search field, raised push buttons and chip buttons with top highlights and press-in shadows, glassy selected pills, and a multi-layer window shadow with a crisp outer ring.
+- Phones are full-bleed: no phone-mockup padding, corners or frame; wallpaper is off, the sidebar is hidden, the toolbar spans the width and the Liquid Glass tab bar floats over content.
+- Calmed the content layer: score is 72 px semibold (was 96 px bold), section headings 20 px semibold, signal titles 15 px, the grade is a plain glyph, points-by-group bars are 4 px, chips and tags are plain text, and the metadata strip is a vertical label/value list like a macOS inspector instead of five equal stat tiles.
+- The sticky section bar is now a centred compact title under the toolbar with a 1 px ink progress hairline (was a left-aligned bar with a blue line); the page background no longer draws an aura.
+- README and `docs/ARCHITECTURE.md` describe the split-view structure, wallpaper-backed glass and the neutral palette; `assets/report-preview*.png` regenerated.
+
 ## 3.1.7 — 2026-12-22
 
 ### Changed

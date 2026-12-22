@@ -274,7 +274,7 @@ export function renderHtml(report) {
     <label class="sr-only" for="signal-search">Search signals</label>
     <div class="search">
       ${ICON.search}
-      <input id="signal-search" type="search" placeholder="Search title, rule, file or snippet" autocomplete="off" spellcheck="false">
+      <input id="signal-search" type="search" placeholder="Search" autocomplete="off" spellcheck="false">
       <kbd aria-hidden="true">/</kbd>
       <button type="button" class="search-clear js-only" id="search-clear" aria-label="Clear search" hidden>${ICON.close}</button>
     </div>
