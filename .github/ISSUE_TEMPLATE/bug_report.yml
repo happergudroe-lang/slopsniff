@@ -30,7 +30,7 @@ body:
     attributes:
       label: slopsniff version
       description: Output of `npx slopsniff --version`
-      placeholder: slopsniff 3.1.3
+      placeholder: slopsniff 3.1.4
     validations:
       required: true
   - type: input

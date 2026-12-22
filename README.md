@@ -22,7 +22,7 @@ npx slopsniff audit .
 ```
 
 ```
-  slopsniff v3.1.3  •  examples/slop  •  1 file scanned  •  17 ms
+  slopsniff v3.1.4  •  examples/slop  •  1 file scanned  •  17 ms
 
   SLOP SCORE   86 / 100    Grade F — full slop
   [##########################----]
@@ -60,8 +60,8 @@ npx -y skills@latest add happergudroe-lang/slopsniff --list
 Prefer a file? Each release attaches the skill as a zip with a `SHA256SUMS.txt`:
 
 ```bash
-curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.3/slopsniff-skill-3.1.3.zip
-curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.3/SHA256SUMS.txt
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.4/slopsniff-skill-3.1.4.zip
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.4/SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt   # macOS: shasum -a 256 -c SHA256SUMS.txt
 ```
 

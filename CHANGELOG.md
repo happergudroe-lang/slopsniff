@@ -1,15 +1,19 @@
 # Changelog
 
-## Unreleased — repository & landing polish
+## 3.1.4 — 2026-12-22
+
+### Fixed
+- Re-importing a rewritten `slopsniff.config.*` or plugin file in the same millisecond could hit the ESM module cache and silently load the previous version. Import URLs now include a sequence number and random suffix; caught by the Node 22 CI job.
 
 ### Added
 - `assets/social-preview/`: a 1280×640 before/after social card (HTML source + rendered PNG), used as the README hero and set as the GitHub repository social preview.
 - `.github/workflows/ci.yml`: runs the skill check and 49 tests on Node 18/20/22, asserts the clean fixture passes and the slop fixture exits 1, and smoke-tests the composite action.
 - Community files: `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue forms for bugs / false positives / feature requests, and a pull request template.
-- Release assets for `v3.1.3`: `slopsniff-skill-3.1.3.zip` and `SHA256SUMS.txt`, linked from the README.
+- Release assets: `slopsniff-skill-<version>.zip` and `SHA256SUMS.txt`, linked from the README.
 
 ### Changed
 - README now opens with the before/after hero, CI/downloads badges, the skill zip download and a Contributing section.
+- GitHub Discussions enabled for questions and before/after shares.
 
 ## 3.1.3 — 2026-12-22
 
