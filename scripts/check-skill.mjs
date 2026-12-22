@@ -9,7 +9,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const exists = (file) => fs.existsSync(path.join(root, file));
 
 const skill = read('SKILL.md');
-const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(skill);
+const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(skill);
 assert.ok(frontmatter, 'SKILL.md must start with YAML frontmatter');
 assert.match(frontmatter[1], /^name:\s*slopsniff\s*$/m, 'skill name must be slopsniff');
 assert.match(frontmatter[1], /^agent_created:\s*true\s*$/m, 'agent_created must be true');
