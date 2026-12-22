@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.2.0 — 2026-12-22
+
+### Changed
+- Much rounder small windows and controls. Window radius 30 px, cards and panels 28 px, sidebar/group pills 12 px, code chips 8 px; push buttons, filter chips, search field and the segmented appearance control are full capsules; mobile dock 30 px with 24 px tabs; minimised bar 24 px. `corner-shape: squircle` still layers continuous corners on top.
+- Real material on the inner cards. The content sheet now carries a stronger fixed mesh (azure/coral/mint/violet in light, blue/magenta/teal/violet in dark), and every card is a frosted-glass tile: 36% (light) / 46% (dark) translucent fill, a strong top-left white specular sweep, a diagonal reflection band, a bottom bounce light, a 0.75 px inner glass edge, 1.5 px top rim and deep layered shadows. The grade card, metadata inspector, signal list, fix list and empty state all pick up the colour behind them.
+- Bigger glass controls to match: 32 px capsule buttons and chips, 36 px capsule search field, 30 px capsule segmented control, richer button/chip shadows and inner rims, capsule code chips, and larger card padding so content clears the 28 px corners.
+- Text tokens retuned for the stronger wash (`--ink-2` / `--ink-3` in both themes, glass label tokens in dark) so secondary text stays above 4.5:1 on the sheet and on the tinted tiles.
+- Live `backdrop-filter` stays limited to toolbar/sidebar/mobile dock/capsules/sticky bar; the richer card material is still baked translucency, so the GPU frame audit stays at 60 fps (fast scroll max 16.8 ms, same as 3.1.9).
+
+
 ## 3.1.9 — 2026-12-22
 
 ### Changed

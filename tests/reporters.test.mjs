@@ -92,7 +92,9 @@ test('html report: live glass is confined to chrome, content panels are frosted,
   assert.match(html, /--panel-tint:/);
   assert.ok(!html.includes('--panel-blur'), 'content panels must not run per-panel backdrop filters');
   assert.ok(!html.includes('--control-blur'), 'controls must not run per-control backdrop filters');
-  assert.match(html, /--r-window:\s*22px/);
+  assert.match(html, /--r-window:\s*30px/);
+  assert.match(html, /--r-card:\s*28px/);
+  assert.match(html, /--r-search:\s*999px/);
   assert.match(html, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /prefers-reduced-transparency:\s*reduce/);
   assert.match(html, /prefers-contrast:\s*more/);
