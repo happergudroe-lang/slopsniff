@@ -40,7 +40,7 @@ test('--version and --help', () => {
 test('default command is audit: exit 1 on slop, exit 0 on clean, positional target works', () => {
   const bad = run(['examples/slop']);
   assert.equal(bad.code, 1);
-  assert.match(bad.stdout, /SLOP SCORE\s+90 \/ 100/);
+  assert.match(bad.stdout, /SLOP SCORE\s+86 \/ 100/);
   assert.ok(!bad.stdout.includes('\x1b['), 'NO_COLOR respected');
 
   const good = run(['examples/slopsniff']);
@@ -53,7 +53,7 @@ test('audit --json is machine readable and exit code mirrors verdict', () => {
   assert.equal(r.code, 1);
   const data = JSON.parse(r.stdout);
   assert.equal(data.verdict, 'FAIL');
-  assert.equal(data.score, 90);
+  assert.equal(data.score, 86);
   assert.equal(data.rulesEvaluated, 21);
 
   const r2 = run(['audit', 'examples/slopsniff', '--format=json']);

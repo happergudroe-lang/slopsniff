@@ -67,9 +67,9 @@ const [slop, clean] = await Promise.all([
   audit({ targets: ['examples/slop'], cwd: root }),
   audit({ targets: ['examples/slopsniff'], cwd: root }),
 ]);
-assert.equal(slop.score, 90, 'slop fixture must score 90');
+assert.equal(slop.score, 86, 'slop fixture must score 86');
 assert.equal(slop.grade, 'F', 'slop fixture must grade F');
 assert.equal(clean.score, 0, 'clean fixture must score 0');
 assert.equal(clean.grade, 'A', 'clean fixture must grade A');
 
-console.log('Skill check passed: metadata, resources, links, 4 PNG fixtures, package files, and 90/F -> 0/A audits.');
+console.log('Skill check passed: metadata, resources, links, 4 PNG fixtures, package files, and 86/F -> 0/A audits.');

@@ -1,5 +1,6 @@
 node_modules/
 .slopsniff/
 *.log
+*.miora
 .DS_Store
 Thumbs.db

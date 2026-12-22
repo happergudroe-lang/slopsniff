@@ -4,8 +4,8 @@ These PNGs are deterministic above-the-fold viewport captures rendered directly 
 
 | Fixture | Expected static audit | Viewport |
 | --- | --- | --- |
-| `slop-desktop.png` | 90/100, F | 1366 × 900 |
-| `slop-mobile.png` | 90/100, F | 390 × 844 |
+| `slop-desktop.png` | 86/100, F | 1366 × 900 |
+| `slop-mobile.png` | 86/100, F | 390 × 844 |
 | `clean-desktop.png` | 0/100, A | 1366 × 900 |
 | `clean-mobile.png` | 0/100, A | 390 × 844 |
 

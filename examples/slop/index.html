@@ -11,64 +11,58 @@
     body {
       margin: 0;
       font-family: 'Inter', system-ui, sans-serif;
-      color: #e2e8f0;
-      background: #0f172a;
+      color: #0f172a;
+      background: #f8fafc;
       overflow-x: hidden;
     }
-    .blob { position: absolute; width: 520px; height: 520px; border-radius: 50%; filter: blur(120px); opacity: .55; z-index: 0; }
-    .blob-a { top: -180px; left: -120px; background: linear-gradient(135deg, #7c3aed, #4f46e5); }
-    .blob-b { top: 240px; right: -160px; background: linear-gradient(135deg, #6366f1, #a855f7); filter: blur(90px); }
     .wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
     .nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-    .logo { font-weight: 800; font-size: 20px; color: #fff; }
-    .nav a { color: #cbd5e1; text-decoration: none; margin-left: 20px; font-size: 14px; }
+    .logo { font-weight: 800; font-size: 20px; color: #0f172a; }
+    .nav a { color: #475569; text-decoration: none; margin-left: 20px; font-size: 14px; }
     .hero { text-align: center; padding: 72px 0 48px; }
     .badge {
-      display: inline-block; padding: 8px 18px; border-radius: 999px; font-size: 13px; color: #ddd6fe;
-      background: rgba(124, 58, 237, .18); border: 1px solid rgba(167, 139, 250, .35); backdrop-filter: blur(10px);
+      display: inline-block; padding: 8px 18px; border-radius: 999px; font-size: 13px; color: #6d28d9;
+      background: #f3e8ff; border: 1px solid #e9d5ff;
       margin-bottom: 22px;
     }
-    h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.08; letter-spacing: -0.03em; color: #fff; margin: 0 0 20px; }
+    h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.08; letter-spacing: -0.03em; color: #0f172a; margin: 0 0 20px; }
     .gradient-text {
       background: linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #38bdf8 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .sub { max-width: 620px; margin: 0 auto 32px; font-size: 18px; line-height: 1.6; color: #94a3b8; }
+    .sub { max-width: 620px; margin: 0 auto 32px; font-size: 18px; line-height: 1.6; color: #64748b; }
     .actions { display: flex; gap: 14px; justify-content: center; align-items: center; margin-bottom: 54px; }
     .btn {
       padding: 14px 30px; border-radius: 999px; border: none; font: inherit; font-weight: 700; cursor: pointer;
-      color: #fff; background: linear-gradient(135deg, #7c3aed, #4f46e5); box-shadow: 0 18px 48px rgba(124, 58, 237, .45);
+      color: #fff; background: linear-gradient(135deg, #7c3aed, #4f46e5); box-shadow: 0 12px 28px rgba(124, 58, 237, .24);
       transition: all .3s ease;
     }
     .btn-ghost {
-      padding: 14px 28px; border-radius: 999px; border: 1px solid rgba(226, 232, 240, .25); color: #e2e8f0;
-      background: rgba(255, 255, 255, .06); font-weight: 600; text-decoration: none; backdrop-filter: blur(12px);
+      padding: 14px 28px; border-radius: 999px; border: 1px solid #e2e8f0; color: #334155;
+      background: #fff; font-weight: 600; text-decoration: none;
     }
-    .proof { text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 40px; }
-    .proof strong { color: #f8fafc; }
+    .proof { text-align: center; color: #64748b; font-size: 14px; margin-bottom: 40px; }
+    .proof strong { color: #0f172a; }
     .stars { display: block; color: #facc15; font-size: 18px; letter-spacing: 3px; margin-top: 6px; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin: 0 auto 64px; }
     .card {
-      background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); border-radius: 24px;
-      padding: 28px; backdrop-filter: blur(16px); box-shadow: 0 24px 60px rgba(15, 23, 42, .55);
+      background: rgba(255, 255, 255, .82); border: 1px solid #e2e8f0; border-radius: 24px;
+      padding: 28px; backdrop-filter: blur(16px); box-shadow: 0 24px 60px rgba(15, 23, 42, .10);
     }
     .card .icon {
       width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      font-size: 24px; margin-bottom: 16px; background: linear-gradient(135deg, #7c3aed, #6366f1); box-shadow: 0 12px 30px rgba(99, 102, 241, .45);
+      font-size: 24px; margin-bottom: 16px; background: linear-gradient(135deg, #7c3aed, #6366f1); box-shadow: 0 12px 30px rgba(99, 102, 241, .18);
     }
-    .card h3 { color: #fff; margin: 0 0 10px; font-size: 20px; }
-    .card p { color: #94a3b8; line-height: 1.65; margin: 0; font-size: 15px; }
+    .card h3 { color: #0f172a; margin: 0 0 10px; font-size: 20px; }
+    .card p { color: #64748b; line-height: 1.65; margin: 0; font-size: 15px; }
     .quote { text-align: center; padding: 8px 0 72px; }
-    .quote p { max-width: 640px; margin: 0 auto 14px; font-size: 20px; color: #e2e8f0; }
-    .quote span { color: #94a3b8; font-size: 14px; }
-    footer { text-align: center; color: #64748b; padding: 28px 0 40px; font-size: 13px; border-top: 1px solid rgba(255, 255, 255, .08); }
+    .quote p { max-width: 640px; margin: 0 auto 14px; font-size: 20px; color: #334155; }
+    .quote span { color: #64748b; font-size: 14px; }
+    footer { text-align: center; color: #64748b; padding: 28px 0 40px; font-size: 13px; border-top: 1px solid #e2e8f0; }
     @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="blob blob-a"></div>
-  <div class="blob blob-b"></div>
-
   <div class="wrap">
     <header class="nav">
       <span class="logo">✨ Nimbus</span>

@@ -98,7 +98,7 @@ Reporters are pure functions `report → string`. Adding a format means adding o
 
 | File | Covers |
 | --- | --- |
-| `tests/rules.test.mjs` | Rule registry, fixture scores (slop 90 F, clean 0 A, tailwind 86 F), new rules, computed rules, caps, determinism |
+| `tests/rules.test.mjs` | Rule registry, fixture scores (slop 86 F, clean 0 A, tailwind 86 F), new rules, computed rules, caps, determinism |
 | `tests/config.test.mjs` | Defaults, presets, mjs/json/package.json configs, overrides, inline and file plugins, validation errors, CLI precedence |
 | `tests/baseline.test.mjs` | Write, ratchet pass, regression fail, missing and corrupt baselines, config-enabled baseline |
 | `tests/reporters.test.mjs` | Console (plain/colour/quiet), JSON shape, Markdown, HTML content and escaping, SARIF 2.1.0, dispatcher |

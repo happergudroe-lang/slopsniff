@@ -7,6 +7,8 @@
 **Find and remove the generic "AI-generated" look in a UI.**  
 slopsniff is a zero-dependency audit framework: 21 rules with `file:line` evidence, a 0–100 Slop Score, config files, rule plugins, five report formats, baseline ratchets, a GitHub Action and an agent skill.
 
+[Releases](https://github.com/happergudroe-lang/slopsniff/releases) · [Changelog](https://github.com/happergudroe-lang/slopsniff/blob/main/CHANGELOG.md)
+
 > AI coding agents converge on the same look: Inter, a purple-to-indigo gradient, a centred hero, glass cards with `rounded-3xl` and `shadow-2xl`, ✨ emoji, and copy that says "Unlock" and "Supercharge". slopsniff finds those tells, tells you exactly where they are, and tells you what to do instead.
 
 **npm package name:** `slopsniff` (renamed from `unslopped-cli` in 3.0.0). It installs the `slopsniff` command.
@@ -16,24 +18,25 @@ npx slopsniff audit .
 ```
 
 ```
-  slopsniff v3.1.2  •  examples/slop  •  1 file scanned  •  14 ms
+  slopsniff v3.1.3  •  examples/slop  •  1 file scanned  •  17 ms
 
-  SLOP SCORE   90 / 100    Grade F — full slop
-  [###########################---]
+  SLOP SCORE   86 / 100    Grade F — full slop
+  [##########################----]
 
   SIGNAL                               GROUP      HITS  PTS   EVIDENCE
   ------------------------------------ --------- ----- ----   ----------------------------------------
-  Purple / indigo gradients            color         5   24   examples/slop/index.html:19, :20, :33, :40 …
-  Slop marketing copy                  copy         20   18   examples/slop/index.html:6, :80, :80, :81 …
-  Hard-coded AI-indigo hex values      color        11   16   examples/slop/index.html:19, :20 …
+  Purple / indigo gradients            color         3   24   examples/slop/index.html:30, :37, :54
+  Slop marketing copy                  copy         20   18   examples/slop/index.html:6, :74, :75 (+16 more)
+  Hard-coded AI-indigo hex values      color         6   16   examples/slop/index.html:30, :37 (+2 more)
+  Decorative emoji                     content      14   15   examples/slop/index.html:68, :73, :74 …
   …
 
-  Verdict: FAIL — 90 >= threshold 25
+  Verdict: FAIL — 86 >= threshold 25
 ```
 
 | Fixture | Before | After |
 | --- | --- | --- |
-| `examples/slop` → `examples/slopsniff` | **90/100 · F · FAIL** | **0/100 · A · PASS** |
+| `examples/slop` → `examples/slopsniff` | **86/100 · F · FAIL** | **0/100 · A · PASS** |
 | `examples/tailwind-slop` (React + JSX) | **86/100 · F · FAIL** | — |
 
 The two `examples/` pages are the same fictional product: the first is what a generator ships, the second is the same content rebuilt in the *Editorial Ink* direction from `slopsniff directions`.
@@ -59,9 +62,9 @@ The skill ships four Playwright-rendered PNGs in [`assets/visual-regression/`](a
 | Before | After |
 | --- | --- |
 | ![Slop desktop](assets/visual-regression/slop-desktop.png) | ![Clean desktop](assets/visual-regression/clean-desktop.png) |
-| **90/100 · F** at 1366px | **0/100 · A** at 1366px |
+| **86/100 · F** at 1366px | **0/100 · A** at 1366px |
 | ![Slop mobile](assets/visual-regression/slop-mobile.png) | ![Clean mobile](assets/visual-regression/clean-mobile.png) |
-| **90/100 · F** at 390px | **0/100 · A** at 390px |
+| **86/100 · F** at 390px | **0/100 · A** at 390px |
 
 Run `npm run test:skill` to validate the skill metadata, linked resources, PNG fixtures, package contents, and both example audit scores.
 

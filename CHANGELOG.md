@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.1.3 — 2026-12-22
+
+### Changed
+- Replaced the dark neon slop fixture with a light, template-heavy example so public screenshots demonstrate generic AI design without relying on neon or glow effects.
+- Updated the fixture audit expectation from 90/F to 86/F and regenerated all four desktop/mobile screenshots.
+- Updated the README CLI sample to match the new fixture output.
+
+### Fixed
+- Ignored `.miora` editor artifacts at both git and npm levels (`.gitignore` and a `!**/*.miora` exclusion in `package.json` `files`) so they cannot leak into local npm packs.
+
 ## 3.1.2 — 2026-12-22
 
 Release retry after npm reserved the previous staged version number. Contents remain the verified Agent Skill package with visual fixtures and validation scripts.
