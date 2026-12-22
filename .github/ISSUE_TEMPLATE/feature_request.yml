@@ -1,0 +1,39 @@
+name: Feature request
+description: A new rule, reporter, integration or workflow improvement.
+title: "feat: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the UI, workflow or integration gap — not just the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like slopsniff to do?
+      description: For a new rule, include the pattern, why it is an AI tell, a false-positive risk, and what the fix should say.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - New rule
+        - Existing rule
+        - Reporter (console / JSON / markdown / HTML / SARIF)
+        - CLI / config
+        - GitHub Action / CI
+        - Agent skill / docs
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Config override, plugin, or doing nothing — anything you already tried.
+    validations:
+      required: false

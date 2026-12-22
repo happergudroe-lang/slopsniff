@@ -1,0 +1,43 @@
+name: False positive
+description: A rule flagged something that is actually fine, or the score feels unfair.
+title: "fp: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        False positives are a first-class bug for a heuristic linter. A minimal snippet plus the rule id is the fastest path to a fix. Remember: you can always override a rule's weight or turn it off in `slopsniff.config.mjs` without changing the code.
+  - type: input
+    id: rule
+    attributes:
+      label: Rule id
+      description: From the report, `npx slopsniff rules`, or `npx slopsniff explain <rule-id>`
+      placeholder: purple-gradient
+    validations:
+      required: true
+  - type: textarea
+    id: snippet
+    attributes:
+      label: The snippet that was flagged
+      description: Include the line that produced the hit, not the whole file.
+      render: html
+    validations:
+      required: true
+  - type: textarea
+    id: why-fine
+    attributes:
+      label: Why is this legitimate?
+      description: e.g. "the brand colour really is violet", "this gradient is a data visualisation scale", "this is a design-system token definition".
+    validations:
+      required: true
+  - type: input
+    id: score
+    attributes:
+      label: Reported hit and score
+      placeholder: "1 hit, 8 points — score jumped from 12 to 19"
+  - type: checkboxes
+    id: workaround
+    attributes:
+      label: Workaround tried
+      options:
+        - label: I checked the rule's `why` via `slopsniff explain <id>`
+        - label: I tried a config override or `--disable`

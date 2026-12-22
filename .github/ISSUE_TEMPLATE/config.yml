@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security issue
+    url: https://github.com/happergudroe-lang/slopsniff/security/advisories/new
+    about: Please report vulnerabilities privately, not as public issues.
+  - name: Read the rules reference
+    url: https://github.com/happergudroe-lang/slopsniff/blob/main/docs/RULES.md
+    about: Every built-in rule with its rationale, weight and fix.
+  - name: Questions and ideas
+    url: https://github.com/happergudroe-lang/slopsniff/discussions
+    about: Ask a question or share a before/after.

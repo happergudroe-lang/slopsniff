@@ -1,11 +1,15 @@
 # slopsniff
 
+[![CI](https://github.com/happergudroe-lang/slopsniff/actions/workflows/ci.yml/badge.svg)](https://github.com/happergudroe-lang/slopsniff/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/slopsniff.svg)](https://www.npmjs.com/package/slopsniff)
+[![npm downloads](https://img.shields.io/npm/dm/slopsniff.svg)](https://www.npmjs.com/package/slopsniff)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933.svg)](./package.json)
 
 **Find and remove the generic "AI-generated" look in a UI.**  
 slopsniff is a zero-dependency audit framework: 21 rules with `file:line` evidence, a 0–100 Slop Score, config files, rule plugins, five report formats, baseline ratchets, a GitHub Action and an agent skill.
+
+![slopsniff — the same product before (86/100, grade F) and after (0/100, grade A)](assets/social-preview/social-preview.png)
 
 [Releases](https://github.com/happergudroe-lang/slopsniff/releases) · [Changelog](https://github.com/happergudroe-lang/slopsniff/blob/main/CHANGELOG.md)
 
@@ -51,6 +55,14 @@ Add `--global` to install it for every project. The repository root is a complet
 
 ```bash
 npx -y skills@latest add happergudroe-lang/slopsniff --list
+```
+
+Prefer a file? Each release attaches the skill as a zip with a `SHA256SUMS.txt`:
+
+```bash
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.3/slopsniff-skill-3.1.3.zip
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.1.3/SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt   # macOS: shasum -a 256 -c SHA256SUMS.txt
 ```
 
 After installation, ask your coding agent to "remove the AI-generated look from this UI" or "run slopsniff before shipping". The skill audits first, chooses one design direction, applies fixes, checks desktop/mobile screenshots, and re-audits.
@@ -277,6 +289,10 @@ Zero runtime dependencies. Node ≥ 18. ESM only.
 - `font-zoo` counts primary families (first in each `font-family`, plus Google Fonts families); `font-family: var(--x)` indirection is not resolved.
 - JSX/Vue/Svelte are scanned as text: dynamic class construction (`'rounded-' + size`) is invisible.
 - A passing score means "no known tells", not "good design". Use it as a floor, not a taste.
+
+## Contributing
+
+Issues and PRs are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) — it covers the local test commands, how to add a rule with negative cases, and why the two example pages must never be edited to please the referee. False positives are tracked as bugs via the issue form. Security reports go through [SECURITY.md](SECURITY.md). This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

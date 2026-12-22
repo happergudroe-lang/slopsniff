@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>slopsniff social preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    background: #f4efe5;
+    color: #191410;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    padding: 44px 48px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  body::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: linear-gradient(#1914100d 1px, transparent 1px), linear-gradient(90deg, #1914100d 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; }
+  .brand { font-family: Georgia, "Times New Roman", serif; font-size: 62px; font-weight: 700; letter-spacing: -1.5px; line-height: 1; }
+  .brand span { color: #c8492c; }
+  .tagline { margin-top: 14px; font-size: 27px; font-weight: 600; letter-spacing: -0.3px; }
+  .tagline em { font-family: Georgia, serif; font-style: italic; font-weight: 400; color: #c8492c; }
+  .meta { margin-top: 12px; font-family: Consolas, "Courier New", monospace; font-size: 15.5px; color: #5c5347; letter-spacing: 0.1px; }
+  .terminal {
+    background: #191410; color: #f4efe5; border-radius: 12px;
+    padding: 18px 22px; width: 470px; font-family: Consolas, monospace;
+    box-shadow: 0 10px 26px #19141024;
+  }
+  .terminal .cmd { font-size: 21px; white-space: nowrap; }
+  .terminal .cmd b { color: #ffb38a; font-weight: 400; }
+  .terminal .out { margin-top: 10px; font-size: 14px; color: #b8ad9c; }
+  .terminal .out i { font-style: normal; color: #8fd6a8; }
+  .shots { display: flex; gap: 22px; position: relative; }
+  .shot { width: 581px; }
+  .label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-family: Consolas, monospace; font-size: 15px; letter-spacing: 0.4px; color: #5c5347; text-transform: uppercase; }
+  .label b { font-weight: 700; color: #191410; }
+  .pill { padding: 3px 10px; border-radius: 999px; font-weight: 700; color: #fff; font-size: 13.5px; letter-spacing: 0.3px; }
+  .pill.bad { background: #c8492c; }
+  .pill.good { background: #1f6b45; }
+  .frame {
+    height: 382px; border-radius: 12px; overflow: hidden; border: 1px solid #19141026;
+    background: #fff; box-shadow: 0 12px 30px #1914101c;
+  }
+  .frame img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="brand">slopsniff<span>.</span></div>
+      <div class="tagline">Find the generic AI look. <em>Fix it.</em></div>
+      <div class="meta">21 rules &nbsp;·&nbsp; file:line evidence &nbsp;·&nbsp; 0–100 Slop Score &nbsp;·&nbsp; CLI + Agent Skill</div>
+    </div>
+    <div class="terminal">
+      <div class="cmd"><b>$</b> npx slopsniff audit .</div>
+      <div class="out">zero deps &nbsp;·&nbsp; 5 reporters &nbsp;·&nbsp; <i>PASS 0</i> / <i>FAIL 86</i></div>
+    </div>
+  </div>
+  <div class="shots">
+    <div class="shot">
+      <div class="label"><span>Before &nbsp;·&nbsp; generated UI</span><span class="pill bad">86 / 100 &nbsp;F &nbsp;FAIL</span></div>
+      <div class="frame"><img src="../visual-regression/slop-desktop.png" alt=""></div>
+    </div>
+    <div class="shot">
+      <div class="label"><span>After &nbsp;·&nbsp; same content, one direction</span><span class="pill good">0 / 100 &nbsp;A &nbsp;PASS</span></div>
+      <div class="frame"><img src="../visual-regression/clean-desktop.png" alt=""></div>
+    </div>
+  </div>
+</body>
+</html>
