@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1 — 2026-12-22
+
+Release retry after npm retained a staged 3.1.0 record from a failed browser authorization. Contents are identical to 3.1.0: complete Agent Skill packaging, visual fixtures, and deterministic skill validation.
+
 ## 3.1.0 — 2026-12-22
 
 ### Added

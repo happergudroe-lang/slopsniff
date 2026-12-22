@@ -16,7 +16,7 @@ npx slopsniff audit .
 ```
 
 ```
-  slopsniff v3.1.0  •  examples/slop  •  1 file scanned  •  14 ms
+  slopsniff v3.1.1  •  examples/slop  •  1 file scanned  •  14 ms
 
   SLOP SCORE   90 / 100    Grade F — full slop
   [###########################---]
