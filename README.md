@@ -7,7 +7,7 @@
 [![node](https://img.shields.io/badge/node-%3E%3D18-339933.svg)](./package.json)
 
 **Find and remove the generic "AI-generated" look in a UI.**  
-slopsniff is a zero-dependency audit framework: 21 rules with `file:line` evidence, a 0–100 Slop Score, config files, rule plugins, five report formats, baseline ratchets, a GitHub Action and an agent skill.
+slopsniff is a zero-dependency audit framework: 21 rules with `file:line` evidence, a 0–100 Slop Score, config files (including brand exemptions and dynamic class-name expansion), rule plugins, five report formats, baseline ratchets, a GitHub Action and an agent skill.
 
 ![slopsniff — the same product before (86/100, grade F) and after (0/100, grade A)](assets/social-preview/social-preview.png)
 
@@ -22,7 +22,7 @@ npx slopsniff audit .
 ```
 
 ```
-  slopsniff v3.2.0  •  examples/slop  •  1 file scanned  •  17 ms
+  slopsniff v3.3.0  •  examples/slop  •  1 file scanned  •  17 ms
 
   SLOP SCORE   86 / 100    Grade F — full slop
   [##########################----]
@@ -60,8 +60,8 @@ npx -y skills@latest add happergudroe-lang/slopsniff --list
 Prefer a file? Each release attaches the skill as a zip with a `SHA256SUMS.txt`:
 
 ```bash
-curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.2.0/slopsniff-skill-3.2.0.zip
-curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.2.0/SHA256SUMS.txt
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.3.0/slopsniff-skill-3.3.0.zip
+curl -LO https://github.com/happergudroe-lang/slopsniff/releases/download/v3.3.0/SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt   # macOS: shasum -a 256 -c SHA256SUMS.txt
 ```
 
@@ -117,6 +117,10 @@ slopsniff help | --version
 | `--plugin <path\|package>` | Load a rules plugin (repeatable) |
 | `--exclude <glob,glob>` | Skip files matching globs (repeatable) |
 | `--disable <rule,rule>` | Turn rules off for this run |
+| `--brand-color <hex,...>` | Declare brand colours — exempt from colour rules (repeatable) |
+| `--brand-family <name,...>` | Declare brand Tailwind colour families (e.g. `violet,indigo`) — exempt |
+| `--brand-font <name,...>` | Declare brand typefaces (e.g. `Poppins`) — exempt from font rules |
+| `--no-dynamic` | Disable dynamic class-name expansion for this run |
 | `--baseline` / `--baseline-file <file>` | Ignore hits recorded in a baseline (ratchet mode) |
 | `--write-baseline` | Record current hits as the baseline; exits 0 |
 | `--json` / `-q, --quiet` / `--no-color` | Output shaping |
@@ -141,8 +145,18 @@ export default {
   },
   plugins: ['./tools/brand-guard.mjs', 'slopsniff-plugin-acme'],
   baseline: '.slopsniff-baseline.json', // ratchet mode
+  brand: {                              // your real brand identity — exempt, not slop
+    colors: ['#7c3aed', '#4f46e5'],     // hex literals masked before colour rules run
+    families: ['violet', 'indigo'],     // Tailwind colour families exempt
+    fonts: ['Poppins'],                 // brand typefaces exempt from font rules
+  },
+  dynamicClasses: true,                 // expand `rounded-${size}` / 'bg-' + color (default true)
 };
 ```
+
+### Brand colours & fonts — configure, don't rewrite your brand
+
+If your product's actual brand colour is violet or its actual typeface is Poppins, colour/type rules will fire on deliberate design. Do **not** rename classes or change brand code to please the linter. Declare the values under `brand` (or pass `--brand-color "#7c3aed" --brand-family violet --brand-font Poppins`): they are masked with same-length block characters before any rule runs, so line numbers, columns and baseline fingerprints stay exact, and the report records what was exempted (`brand.masked`). A `brand.*` typo or invalid hex is a config error, not a silent miss.
 
 | Preset | Threshold | Curve divisor | Use |
 | --- | --- | --- | --- |
@@ -287,11 +301,13 @@ src/cli.mjs              argument parsing, commands, exit codes
 src/index.mjs            public API: config-aware audit()
 src/engine.mjs           file walking, rule execution, scoring, baseline filtering
 src/config.mjs           config discovery/merging, plugins, baseline IO
+src/brand.mjs            brand exemptions (masking without shifting offsets)
+src/dynamic.mjs          dynamic class-name expansion for JS/JSX/Vue/Svelte
 src/kit.mjs              defineRule / definePlugin / defineConfig
 src/rules/builtin.mjs    the 21 built-in rules
 src/reporters/           console, json, markdown, html (interactive), sarif
 src/directions.mjs       six directions as data
-tests/                   52 tests on Node's built-in runner, no dev dependencies
+tests/                   56 tests on Node's built-in runner, no dev dependencies
 scripts/                 skill validation and fixture capture helpers
 assets/visual-regression/ four rendered before/after test images
 examples/                slop, slopsniff, tailwind-slop, plugins
@@ -306,8 +322,10 @@ Zero runtime dependencies. Node ≥ 18. ESM only.
 - It is a **static text audit**, not a renderer. It cannot judge whether a layout is good, only whether the usual generated tells are present.
 - Regex heuristics can false-positive: e.g. a product whose brand colour genuinely *is* violet will trip colour rules. Disable that rule or override its weight in config — don't sculpt the code to please the linter.
 - `font-zoo` counts primary families (first in each `font-family`, plus Google Fonts families); `font-family: var(--x)` indirection is not resolved.
-- JSX/Vue/Svelte are scanned as text: dynamic class construction (`'rounded-' + size`) is invisible.
-- A passing score means "no known tells", not "good design". Use it as a floor, not a taste.
+- Dynamic class construction is handled heuristically: `rounded-${size}`, `` `bg-${color}-500` ``, `'shadow-' + size` and similar concatenations in JS/JSX/TSX/Vue/Svelte/Astro/HTML are expanded into representative utility tokens, mapped back to the exact expression (with a `dynamic class … → …` note), and counted once per expression per rule. It cannot evaluate arbitrary runtime values: unknown identifiers produce no candidates, `bg-${color}` assumes brand-agnostic chromatic values unless those families are declared in `brand`, and non-Tailwind class conventions are not expanded. Disable with `dynamicClasses: false` or `--no-dynamic`.
+- Brand false positives are handled by configuration (`brand.colors` / `brand.families` / `brand.fonts` or the `--brand-*` flags), not by changing code. Rules outside that list can still be disabled or re-weighted per rule.
+- A passing score means "no known tells", not "good design" — it does not measure layout, visual hierarchy, copy quality or interaction. For rendered, click-level checks use a runtime browser audit (for example its sibling project vibeproof).
+- **Maturity:** this is a young, single-maintainer project with a small community (early stars). Pin a version in CI, read `CHANGELOG.md` before upgrading, and report false positives or crashes via issues — long-term maintenance is best-effort, not an SLA.
 
 ## Contributing
 

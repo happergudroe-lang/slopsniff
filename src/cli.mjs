@@ -29,6 +29,10 @@ Audit options
       --plugin <path|package>                       Load a rules plugin (repeatable)
       --exclude <glob,glob>                         Skip files matching globs (repeatable)
       --disable <rule,rule>                         Turn rules off for this run
+      --brand-color <hex,...>                       Brand colours exempt from colour rules (e.g. #7c3aed)
+      --brand-family <name,...>                     Brand Tailwind colour families, exempt (e.g. violet,indigo)
+      --brand-font <name,...>                       Brand typefaces exempt from font rules (e.g. Poppins)
+      --no-dynamic                                  Do not expand dynamic class concatenations
       --baseline                                    Ignore hits recorded in .slopsniff-baseline.json
       --baseline-file <file>                        Use a specific baseline file (implies --baseline)
       --write-baseline                              Record current hits as the baseline and exit 0
@@ -62,6 +66,10 @@ Options
       --plugin <path|package>                       Load a rules plugin (repeatable)
       --exclude <glob,glob>                         Extra globs to skip, relative to the working directory
       --disable <rule,rule>                         Turn rules off for this run
+      --brand-color <hex,...>                       Brand colours exempt from colour rules (e.g. #7c3aed)
+      --brand-family <name,...>                     Brand Tailwind colour families, exempt (e.g. violet,indigo)
+      --brand-font <name,...>                       Brand typefaces exempt from font rules (e.g. Poppins)
+      --no-dynamic                                  Do not expand dynamic class concatenations
       --baseline                                    Ignore hits recorded in the baseline file
       --baseline-file <file>                        Use a specific baseline file (implies --baseline)
       --write-baseline                              Record current hits as the baseline file; exits 0
@@ -133,6 +141,7 @@ function parseAuditArgs(argv, cwd) {
   const o = {
     targets: [], format: 'console', output: null, threshold: undefined, configPath: undefined, preset: undefined,
     plugins: [], exclude: [], disable: [], baseline: false, baselineFile: undefined, writeBaseline: false,
+    brandColors: [], brandFamilies: [], brandFonts: [], dynamicClasses: undefined,
     quiet: false, color: undefined, help: false,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -179,6 +188,18 @@ function parseAuditArgs(argv, cwd) {
         break;
       case '--disable':
         o.disable.push(...list());
+        break;
+      case '--brand-color':
+        o.brandColors.push(...list());
+        break;
+      case '--brand-family':
+        o.brandFamilies.push(...list());
+        break;
+      case '--brand-font':
+        o.brandFonts.push(...list());
+        break;
+      case '--no-dynamic':
+        o.dynamicClasses = false;
         break;
       case '--baseline':
         o.baseline = true;
@@ -243,6 +264,10 @@ async function cmdAudit(argv, io) {
         exclude: opts.exclude,
         disable: opts.disable,
         plugins: opts.plugins,
+        brandColors: opts.brandColors,
+        brandFamilies: opts.brandFamilies,
+        brandFonts: opts.brandFonts,
+        dynamicClasses: opts.dynamicClasses,
         baseline: opts.baseline || Boolean(opts.baselineFile),
         baselineFile: opts.baselineFile,
       },

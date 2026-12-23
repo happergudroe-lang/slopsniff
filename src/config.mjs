@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { definePlugin } from './kit.mjs';
 import { DEFAULT_EXTENSIONS, DEFAULT_SKIP_DIRS } from './engine.mjs';
 import { builtinRules, effectiveRules } from './rules/index.mjs';
+import { emptyBrand, parseBrand, mergeBrand } from './brand.mjs';
 
 export class ConfigError extends Error {
   constructor(message) {
@@ -30,6 +31,7 @@ export const CONFIG_FILENAMES = [
 const ALLOWED_KEYS = new Set([
   '$schema', 'extends', 'preset', 'name', 'description',
   'threshold', 'scoring', 'extensions', 'exclude', 'excludeDirs', 'rules', 'plugins', 'baseline',
+  'brand', 'dynamicClasses',
 ]);
 
 const DEFAULT_BASELINE_FILE = '.slopsniff-baseline.json';
@@ -48,6 +50,8 @@ function createBaseConfig(cwd) {
     rules: {},
     plugins: [],
     baseline: { enabled: false, file: DEFAULT_BASELINE_FILE },
+    brand: emptyBrand(),
+    dynamicClasses: true,
     baseDir: cwd,
   };
 }
@@ -125,6 +129,17 @@ function applyLayer(config, raw, layerDir, sources, label) {
         config.plugins.push(spec);
       }
     }
+  }
+  if (raw.brand !== undefined) {
+    let parsed;
+    try { parsed = parseBrand(raw.brand, label); }
+    catch (err) { throw new ConfigError(err.message); }
+    config.brand = mergeBrand(config.brand, parsed);
+    sources.push('brand');
+  }
+  if (raw.dynamicClasses !== undefined) {
+    if (typeof raw.dynamicClasses !== 'boolean') throw new ConfigError(`${label}: dynamicClasses must be true or false`);
+    config.dynamicClasses = raw.dynamicClasses;
   }
   if (raw.baseline !== undefined) {
     if (raw.baseline === true) config.baseline.enabled = true;
@@ -250,6 +265,18 @@ export async function loadConfig({ cwd = process.cwd(), configPath, preset, cli 
   if (cli.plugins && cli.plugins.length) {
     config.plugins.push(...cli.plugins);
     sources.push('cli:plugin');
+  }
+  if (cli.brandColors?.length || cli.brandFamilies?.length || cli.brandFonts?.length) {
+    let parsed;
+    try {
+      parsed = parseBrand({ colors: cli.brandColors || [], families: cli.brandFamilies || [], fonts: cli.brandFonts || [] }, 'cli');
+    } catch (err) { throw new ConfigError(err.message); }
+    config.brand = mergeBrand(config.brand, parsed);
+    sources.push('cli:brand');
+  }
+  if (cli.dynamicClasses === false) {
+    config.dynamicClasses = false;
+    sources.push('cli:dynamicClasses');
   }
   if (cli.baselineFile) {
     config.baseline = { enabled: true, file: cli.baselineFile };

@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.3.0 — 2026-12-24
+
+### Added
+- **Brand exemptions (`brand`)**: declare real brand identity in config — `brand.colors` (hex), `brand.families` (Tailwind colour names), `brand.fonts` — or via `--brand-color` / `--brand-family` / `--brand-font`. Declared values are masked with same-length characters before any rule runs, so line/column/snippets/baseline fingerprints are unchanged; the report records `brand: { colors, families, fonts, masked }` and console shows how many values were exempted. The recommended fix for a violet brand is configuration, not rewriting code to please the linter.
+- **Dynamic class-name expansion**: `rounded-${size}`, `` `bg-${color}-500` ``, `'shadow-' + size` and similar concatenations in JS/JSX/TSX/Vue/Svelte/Astro/HTML are expanded into representative Tailwind candidates, scanned, and mapped back to the exact expression with a `dynamic class … → …` note. One expression counts once per rule (no score inflation), hits keep baseline fingerprints, and the report exposes `dynamicClasses: { enabled, expressions, candidates }`. Turn off with `dynamicClasses: false` or `--no-dynamic`. Colour candidates require a colour-hint identifier or numeric shade; `text-${size}` is not treated as a colour.
+- Console footer shows brand exemptions and dynamic expansion counts; schema.json and docs/CONFIG.md document both options; 4 new tests (56 total) cover dynamic expansion/mapping/dedupe, brand masking, CLI flags and invalid config.
+
+### Changed
+- README "Honest limitations" expanded: static-audit scope, heuristic limits of dynamic expansion, brand config guidance, and project maturity (young single-maintainer project — pin versions, report false positives).
+
+### Fixed
+- A brand colour or brand typeface no longer forces a choice between a false-positive score and rewriting the brand: exempt it in config or with `--brand-*` flags.
+
 ## 3.2.0 — 2026-12-22
 
 ### Changed

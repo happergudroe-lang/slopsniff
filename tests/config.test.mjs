@@ -154,3 +154,50 @@ test('buildRuleSet marks disabled rules and keeps catalog metadata', async () =>
   assert.equal(purple.disabled, false);
   assert.equal(purple.rule.builtin, true);
 });
+
+
+test('brand config masks declared colours, families and fonts (configuration, not code changes)', async () => {
+  const dir = tmpDir();
+  fs.writeFileSync(path.join(dir, 'brand.css'), [
+    ".brand { color: #7c3aed; font-family: 'Poppins', sans-serif; }",
+    '.hero { background: linear-gradient(90deg, #7c3aed, #4f46e5); }',
+    '.card { background: linear-gradient(90deg, var(--x)); }',
+    '.grad { background-image: linear-gradient(#7c3aed, #4f46e5); }',
+  ].join('\n'));
+  fs.writeFileSync(path.join(dir, 'violet.html'), '<div class="from-violet-500 to-indigo-500">x</div>');
+  const before = await audit({ targets: ['.'], cwd: dir });
+  assert.ok(before.signals.some((s) => s.id === 'ai-indigo-hex'));
+  assert.ok(before.signals.some((s) => s.id === 'purple-gradient'));
+  assert.ok(before.signals.some((s) => s.id === 'default-font'));
+  assert.equal(before.brand.masked, 0);
+
+  fs.writeFileSync(path.join(dir, 'slopsniff.config.json'), JSON.stringify({
+    brand: { colors: ['#7c3aed', '#4f46e5'], families: ['violet', 'indigo'], fonts: ['Poppins'] },
+  }));
+  const after = await audit({ targets: ['.'], cwd: dir });
+  assert.equal(after.score, 0, `expected clean, got signals: ${after.signals.map((s) => s.id).join(', ')}`);
+  assert.equal(after.signals.length, 0);
+  assert.deepEqual(after.brand.colors, ['#7c3aed', '#4f46e5']);
+  assert.deepEqual(after.brand.families, ['violet', 'indigo']);
+  assert.deepEqual(after.brand.fonts, ['Poppins']);
+  assert.ok(after.brand.masked >= 6, `masked ${after.brand.masked}`);
+  assert.ok(after.configSources.includes('brand'));
+  assert.equal(after.filesScanned, 2, 'masking must not change collected files');
+});
+
+test('brand values can be supplied from CLI overrides and invalid brand config is rejected', async () => {
+  const dir = tmpDir();
+  fs.writeFileSync(path.join(dir, 'brand.css'), ".brand { color: #7c3aed; font-family: 'Poppins', sans-serif; }\n");
+  const viaCli = await audit({ targets: ['.'], cwd: dir, cli: { brandColors: ['#7c3aed'], brandFonts: ['Poppins'] } });
+  assert.equal(viaCli.score, 0, `signals: ${viaCli.signals.map((s) => s.id).join(', ')}`);
+  assert.ok(viaCli.configSources.includes('cli:brand'));
+
+  fs.writeFileSync(path.join(dir, 'slopsniff.config.json'), JSON.stringify({ brand: { colors: ['purple'] } }));
+  await assert.rejects(() => audit({ targets: ['.'], cwd: dir }), /brand\.colors entries must be hex colours/);
+  fs.writeFileSync(path.join(dir, 'slopsniff.config.json'), JSON.stringify({ brand: { shapes: ['round'] } }));
+  await assert.rejects(() => audit({ targets: ['.'], cwd: dir }), /unknown brand option "shapes"/);
+  fs.writeFileSync(path.join(dir, 'slopsniff.config.json'), JSON.stringify({ brand: { families: ['two words'] } }));
+  await assert.rejects(() => audit({ targets: ['.'], cwd: dir }), /brand\.families entries must be single words/);
+  fs.writeFileSync(path.join(dir, 'slopsniff.config.json'), JSON.stringify({ dynamicClasses: 'yes' }));
+  await assert.rejects(() => audit({ targets: ['.'], cwd: dir }), /dynamicClasses must be true or false/);
+});

@@ -190,3 +190,33 @@ test('baseline workflow through the CLI', () => {
   assert.equal(reg.code, 1);
   assert.match(reg.stdout, /FAIL/);
 });
+
+
+test('CLI brand flags exempt brand values and --no-dynamic disables dynamic class expansion', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopsniff-brand-'));
+  fs.writeFileSync(path.join(dir, 'brand.css'), [
+    '.brand { color: #7c3aed; }',
+    '.hero { background: linear-gradient(90deg, #7c3aed, #4f46e5); }',
+    '.cta { color: #8b5cf6; }',
+    ".caption { font-family: 'Poppins', sans-serif; }",
+  ].join('\n'));
+  const before = run([dir, '-f', 'json']);
+  assert.equal(before.code, 1, before.stderr);
+  assert.ok(JSON.parse(before.stdout).signals.length > 0);
+  const after = run([dir, '-f', 'json', '--brand-color', '#7c3aed,#4f46e5,#8b5cf6', '--brand-font', 'Poppins']);
+  assert.equal(after.code, 0, after.stderr);
+  assert.equal(JSON.parse(after.stdout).score, 0);
+
+  const dyn = fs.mkdtempSync(path.join(os.tmpdir(), 'slopsniff-dyn-'));
+  fs.writeFileSync(path.join(dyn, 'Card.jsx'), 'export const C = ({ size }) => <div className={`rounded-${size}`} />;\n');
+  const withDyn = JSON.parse(run([dyn, '-f', 'json']).stdout);
+  assert.equal(withDyn.dynamicClasses.enabled, true);
+  assert.ok(withDyn.signals.some((s) => s.id === 'rounded-overuse'));
+  const noDyn = JSON.parse(run([dyn, '-f', 'json', '--no-dynamic']).stdout);
+  assert.equal(noDyn.dynamicClasses.enabled, false);
+  assert.equal(noDyn.signals.length, 0);
+
+  const bad = run([dir, '--brand-color', 'not-a-colour']);
+  assert.equal(bad.code, 2);
+  assert.match(bad.stderr, /brand\.colors entries must be hex colours|unknown target|brand/i);
+});

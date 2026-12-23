@@ -105,6 +105,13 @@ export function renderConsole(report, { color = false, quiet = false } = {}) {
     : c('bold', c('red', 'FAIL')) + ` — ${report.score} >= threshold ${report.threshold}`;
   out.push(`  Verdict: ${verdictText}`);
   if (report.verdict === 'FAIL') out.push('  Fix the signals above, then re-run this audit until it passes.');
+  if (report.brand && (report.brand.colors?.length || report.brand.families?.length || report.brand.fonts?.length)) {
+    const listed = [...report.brand.colors, ...report.brand.families, ...report.brand.fonts].join(', ');
+    out.push(`  Brand exemptions: ${report.brand.masked} value(s) masked by config (${listed})`);
+  }
+  if (report.dynamicClasses && report.dynamicClasses.expressions > 0) {
+    out.push(`  Dynamic classes: ${report.dynamicClasses.expressions} expression(s) expanded to ${report.dynamicClasses.candidates} candidate token(s)`);
+  }
   out.push('');
   return out.join('\n');
 }

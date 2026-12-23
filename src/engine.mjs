@@ -2,6 +2,8 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { compileGlobs, sha1hex, toPosix } from './util.mjs';
 import { VERSION, REPORT_SCHEMA_VERSION } from './version.mjs';
+import { applyBrandMask } from './brand.mjs';
+import { expandDynamicClasses } from './dynamic.mjs';
 
 export const DEFAULT_EXTENSIONS = [
   '.html', '.htm', '.css', '.scss', '.less', '.jsx', '.tsx', '.vue', '.svelte', '.astro', '.js', '.mjs', '.cjs', '.mdx',
@@ -143,6 +145,9 @@ export async function runAudit(options) {
   const ruleErrors = [];
   let filesScanned = 0;
   let skippedLarge = 0;
+  let brandMasked = 0;
+  let dynExpressions = 0;
+  let dynCandidates = 0;
 
   for (const absFile of files) {
     let text;
@@ -161,6 +166,44 @@ export async function runAudit(options) {
     const ext = path.extname(absFile).toLowerCase();
     const loc = createLocator(text);
 
+    // Brand values are masked (same string length) before any rule runs.
+    const masked = applyBrandMask(text, config.brand);
+    const scanBase = masked.text;
+    brandMasked += masked.masked;
+
+    // Dynamic class concatenations are expanded into a virtual buffer appended
+    // after the real text; hits inside it map back to the original expression.
+    const dyn = config.dynamicClasses === false
+      ? { expressions: 0, tokens: [] }
+      : expandDynamicClasses(scanBase, ext);
+    let scanText = scanBase;
+    const virtualEntries = [];
+    if (dyn.tokens.length) {
+      const lines = [];
+      let cursor = scanBase.length + 1;
+      for (const t of dyn.tokens) {
+        lines.push(t.token);
+        virtualEntries.push({ start: cursor, end: cursor + t.token.length, originIndex: t.originIndex, source: t.source, token: t.token });
+        cursor += t.token.length + 1;
+      }
+      scanText = scanBase + '\n' + lines.join('\n');
+      dynExpressions += dyn.expressions;
+      dynCandidates += dyn.tokens.length;
+    }
+    const baseLen = scanBase.length;
+    const virtualFor = (idx) => {
+      let lo = 0;
+      let hi = virtualEntries.length - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        const e = virtualEntries[mid];
+        if (idx < e.start) hi = mid - 1;
+        else if (idx >= e.end) lo = mid + 1;
+        else return e;
+      }
+      return null;
+    };
+
     for (const entry of rules) {
       if (entry.disabled) continue;
       const { rule } = entry;
@@ -168,10 +211,28 @@ export async function runAudit(options) {
       const rec = agg.get(rule.id);
       const known = baseline?.fingerprints?.get(rule.id) || null;
       let recordedThisFile = 0;
+      const dynSeen = new Set();
 
       const add = (index, opts = {}) => {
         if (recordedThisFile >= MAX_HITS_PER_RULE_PER_FILE) return;
-        const idx = Math.max(0, Math.min(text.length, Number.isFinite(index) ? index : 0));
+        let rawIdx = Number.isFinite(index) ? index : 0;
+        let note = opts.note;
+        let spanLen = opts.length;
+        if (rawIdx >= baseLen) {
+          const ve = virtualFor(rawIdx);
+          if (ve) {
+            // One dynamic expression counts at most once per rule.
+            const dk = `d:${ve.originIndex}`;
+            if (dynSeen.has(dk)) return;
+            dynSeen.add(dk);
+            rawIdx = ve.originIndex;
+            spanLen = ve.source.length;
+            note = `dynamic class ${ve.source} → ${ve.token}${note ? ` (${note})` : ''}`;
+          } else {
+            rawIdx = baseLen - 1;
+          }
+        }
+        const idx = Math.max(0, Math.min(text.length, rawIdx));
         const line = loc.lineOf(idx);
         const rawLine = loc.lineText(line);
         const fp = hitFingerprint(rule.id, rel, rawLine);
@@ -184,7 +245,7 @@ export async function runAudit(options) {
         rec.hits += mult;
         rec.fingerprints.add(fp);
         if (rec.locations.length < MAX_LOCATIONS_PER_RULE) {
-          const snippetLen = Number.isFinite(opts.length) && opts.length > 0 ? Math.min(opts.length, 80) : 60;
+          const snippetLen = Number.isFinite(spanLen) && spanLen > 0 ? Math.min(spanLen, 80) : 60;
           const hit = {
             file: rel,
             line,
@@ -192,7 +253,7 @@ export async function runAudit(options) {
             snippet: text.slice(idx, idx + snippetLen).replace(/\s+/g, ' ').trim(),
             fingerprint: fp,
           };
-          if (opts.note) hit.note = String(opts.note);
+          if (note) hit.note = String(note);
           rec.locations.push(hit);
         }
       };
@@ -202,8 +263,10 @@ export async function runAudit(options) {
         absFile,
         cwd,
         ext,
-        text,
+        text: scanText,
         add,
+        brand: config.brand,
+        dynamicClasses: dyn.expressions,
         lineOf: loc.lineOf,
         columnOf: loc.columnOf,
         lineText: loc.lineText,
@@ -288,6 +351,17 @@ export async function runAudit(options) {
     verdict,
     signals: rows,
     byGroup,
+    brand: {
+      colors: [...(config.brand?.colors || [])],
+      families: [...(config.brand?.families || [])],
+      fonts: [...(config.brand?.fonts || [])],
+      masked: brandMasked,
+    },
+    dynamicClasses: {
+      enabled: config.dynamicClasses !== false,
+      expressions: dynExpressions,
+      candidates: dynCandidates,
+    },
     topFixes: rows.slice(0, 5).map((r) => ({ id: r.id, tip: r.tip })),
     scannedFiles: files.map(relOf),
     baseline: baseline

@@ -117,3 +117,47 @@ test('deterministic: same input, same score and order', async () => {
   assert.equal(a.score, b.score);
   assert.deepEqual(a.signals.map((s) => [s.id, s.hits, s.points]), b.signals.map((s) => [s.id, s.hits, s.points]));
 });
+
+
+test('dynamic class concatenations are expanded and mapped back to the expression', async () => {
+  const dir = tmpDir();
+  fs.writeFileSync(path.join(dir, 'Card.jsx'), [
+    'export function Card({ size, color, isActive }) {',
+    '  return (',
+    '    <div className={`rounded-${size} bg-${color}-500 p-4`}>',
+    "      <button className={'shadow-' + size}>Go</button>",
+    "      <p className={`text-${size}`}>Body</p>",
+    '    </div>',
+    '  );',
+    '}',
+  ].join('\n'));
+  const report = await audit({ targets: [dir], cwd: ROOT });
+  assert.equal(report.dynamicClasses.enabled, true);
+  assert.equal(report.dynamicClasses.expressions, 4, 'rounded-, bg-, shadow- concat and text- interpolation');
+  assert.ok(report.dynamicClasses.candidates >= 8);
+  const ids = report.signals.map((s) => s.id);
+  assert.ok(ids.includes('rounded-overuse'), `ids: ${ids.join(', ')}`);
+  assert.ok(ids.includes('purple-gradient'), `ids: ${ids.join(', ')}`);
+  assert.ok(ids.includes('shadow-overuse'), `ids: ${ids.join(', ')}`);
+  assert.ok(!ids.includes('dark-neon'), 'one dynamic expression must not fake a dark surface + neon pairing');
+  assert.ok(!ids.includes('default-font'), 'text-${size} is a font-size, not a colour');
+
+  const purple = report.signals.find((s) => s.id === 'purple-gradient');
+  assert.equal(purple.hits, 1, 'a single dynamic expression counts once even with multiple candidates');
+  const loc = purple.locations[0];
+  assert.equal(loc.line, 3);
+  assert.match(loc.snippet, /bg-\$\{color\}-500/);
+  assert.match(loc.note, /dynamic class bg-\$\{color\}-500 → bg-purple-500/);
+  const rounded = report.signals.find((s) => s.id === 'rounded-overuse');
+  assert.equal(rounded.hits, 1, 'rounded-${size} expands to 3 candidates but counts as one hit');
+  assert.ok(loc.fingerprint, 'dynamic hits keep a baseline fingerprint');
+
+  const off = await audit({ targets: [dir], cwd: ROOT, cli: {} });
+  assert.ok(off.dynamicClasses.expressions >= 3);
+  // config can disable the expansion
+  fs.writeFileSync(path.join(dir, 'slopsniff.config.json'), JSON.stringify({ dynamicClasses: false }));
+  const disabled = await audit({ targets: ['.'], cwd: dir });
+  assert.equal(disabled.dynamicClasses.enabled, false);
+  assert.equal(disabled.dynamicClasses.expressions, 0);
+  assert.equal(disabled.signals.length, 0, 'plain classes in the fixture are clean; no static signals');
+});

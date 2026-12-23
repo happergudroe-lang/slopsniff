@@ -243,4 +243,4 @@ Unknown rule ids in `rules` are a config error, so a typo never silently disable
 
 ## False positives
 
-These are heuristics over source text. A violet brand, a deliberately retro emoji-heavy page or a legitimate glass UI will trip rules. Prefer a targeted override (`rules: { ... }`) or `--disable` in that project over contorting the code. See the limitations section of the README.
+These are heuristics over source text. A violet brand, a deliberately retro emoji-heavy page or a legitimate glass UI will trip rules. Prefer a targeted override (`rules: { ... }` / `--disable`) or — for brand colours, colour families and typefaces — declare them under `brand` in config (`--brand-color` / `--brand-family` / `--brand-font`) rather than contorting the code. See the limitations section of the README and docs/CONFIG.md.

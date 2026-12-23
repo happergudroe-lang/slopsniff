@@ -46,6 +46,10 @@ JSON Schema for editor autocomplete: [`schema.json`](../schema.json).
 | `rules` | object | `{}` | Per-rule overrides, keyed by rule id |
 | `plugins` | array | `[]` | Plugin module paths, npm package names, or inline plugin objects |
 | `baseline` | bool \| string \| `{enabled, file}` | off | Ratchet mode, see below |
+| `brand.colors` | string[] | `[]` | Hex brand colours (e.g. `#7c3aed`) masked before colour rules |
+| `brand.families` | string[] | `[]` | Brand Tailwind colour families (e.g. `violet`) masked |
+| `brand.fonts` | string[] | `[]` | Brand typefaces (e.g. `Poppins`) masked before font rules |
+| `dynamicClasses` | boolean | `true` | Expand dynamic class concatenations in JS/JSX/Vue/Svelte |
 
 Any other key is a **config error** (exit code 2), so typos don't silently do nothing.
 
@@ -53,6 +57,33 @@ Default `extensions`: `.html .htm .css .scss .less .jsx .tsx .vue .svelte .astro
 Default `excludeDirs`: `node_modules .git dist build out .next .nuxt .svelte-kit .output coverage vendor .vibeproof .slopsniff .tools __pycache__ .venv venv .idea .vscode .cache .turbo`, plus any directory starting with `.`.
 
 An explicitly named file on the command line is always scanned, whatever its extension.
+
+## Brand exemptions
+
+Declare your real brand instead of reshaping code to please a linter:
+
+```js
+export default {
+  brand: {
+    colors: ['#7c3aed', '#4f46e5'],
+    families: ['violet', 'indigo'],
+    fonts: ['Poppins'],
+  },
+};
+```
+
+Matching is case-insensitive. Colours must be 3/6/8-digit hex (an optional `#` is accepted); families are single Tailwind colour words; fonts are single names. Each declared value is replaced by same-length block characters before rule detection, so `file:line:column`, snippets and baseline fingerprints are unchanged. The report exposes `brand: { colors, families, fonts, masked }`, where `masked` is the number of values exempted during the scan. CLI equivalents: `--brand-color`, `--brand-family`, `--brand-font`.
+
+## Dynamic class names
+
+`dynamicClasses` (default `true`) expands concatenations that a text scan would otherwise miss:
+
+```jsx
+<div className={`rounded-${size} bg-${color}-500`}>
+<button className={'shadow-' + size}>
+```
+
+Each expression is expanded to representative utility tokens in a virtual buffer appended after the real text; any resulting hit is mapped back to the expression's original line/column, carries a note like `dynamic class bg-${color}-500 → bg-purple-500`, and counts at most once per rule per expression. Identifiers that hint at colour (`color`, `accent`, `tone`, …) or a numeric shade (`-500`) produce colour candidates; `text-${size}` does not. Unknown families are ignored. Set `dynamicClasses: false` (or `--no-dynamic`) to turn expansion off.
 
 ## Presets
 
